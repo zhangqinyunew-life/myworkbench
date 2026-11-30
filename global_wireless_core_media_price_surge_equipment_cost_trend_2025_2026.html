@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Wireless Core Media Price Surge &amp; Equipment Cost Trend (2025–2026)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .chart-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.875rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .lang-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .mode-btn.active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .series-chip {
+      transition: all 0.15s ease;
+    }
+    .series-chip.inactive {
+      opacity: 0.38;
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      text-decoration: line-through;
+    }
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-100 selection:text-red-900">
+  <!-- Top Sticky Navigation -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-red-700 text-white flex items-center justify-center font-bold text-sm shrink-0">
+          KZ
+        </div>
+        <div class="min-w-0">
+          <h1 id="nav-title" class="text-base sm:text-lg font-bold text-slate-900 truncate"></h1>
+          <p id="nav-subtitle" class="text-xs text-slate-500 truncate"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-0.5" role="group" aria-label="Language Switcher">
+          <button type="button" data-lang="zh" class="lang-btn px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-700 hover:bg-slate-200">中文</button>
+          <button type="button" data-lang="en" class="lang-btn px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-700 hover:bg-slate-200">English</button>
+          <button type="button" data-lang="ru" class="lang-btn px-3 py-1.5 text-xs font-semibold rounded-md transition text-slate-700 hover:bg-slate-200">Русский</button>
+        </div>
+        <button id="btn-export-png" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span id="export-btn-label"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Hero Core Thesis Banner -->
+    <section class="bg-gradient-to-r from-slate-900 via-red-950 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm border border-red-900/40">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-2 max-w-3xl">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-red-300">
+            <span class="w-2 h-2 rounded-full bg-red-400"></span>
+            <span id="hero-badge"></span>
+          </div>
+          <h2 id="hero-title" class="text-xl sm:text-2xl font-bold tracking-tight"></h2>
+          <p id="hero-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <a href="#section-charts" id="jump-charts" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition border border-white/15"></a>
+          <a href="#section-table" id="jump-table" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition border border-white/15"></a>
+          <a href="#section-sources" id="jump-sources" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-semibold transition"></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Core Upward KPI Cards -->
+    <section id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></section>
+
+    <!-- Interactive Chart Controls + Charts -->
+    <section id="section-charts" class="space-y-4">
+      <div class="chart-card p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="view-label" class="text-xs font-bold text-slate-600 uppercase tracking-wide mr-1"></span>
+          <button type="button" id="btn-mode-dual" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 transition"></button>
+          <button type="button" id="btn-mode-unified" class="mode-btn px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 transition"></button>
+          <button type="button" id="btn-scale-toggle" class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition"></button>
+        </div>
+        <div id="filter-hint" class="text-xs text-slate-500"></div>
+      </div>
+
+      <!-- Series Filter Chips -->
+      <div id="series-chips" class="flex flex-wrap gap-2"></div>
+
+      <!-- Dual Panel View -->
+      <div id="dual-view" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="chart-card p-4 sm:p-5 flex flex-col">
+          <div class="mb-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="panel-a-title" class="text-sm sm:text-base font-bold text-slate-900"></h3>
+              <span id="panel-a-tag" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 shrink-0"></span>
+            </div>
+            <p id="panel-a-sub" class="text-xs text-slate-500 mt-1"></p>
+          </div>
+          <div class="relative h-80 sm:h-96 w-full">
+            <canvas id="chart-panel-a"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card p-4 sm:p-5 flex flex-col">
+          <div class="mb-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="panel-b-title" class="text-sm sm:text-base font-bold text-slate-900"></h3>
+              <span id="panel-b-tag" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200 shrink-0"></span>
+            </div>
+            <p id="panel-b-sub" class="text-xs text-slate-500 mt-1"></p>
+          </div>
+          <div class="relative h-80 sm:h-96 w-full">
+            <canvas id="chart-panel-b"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unified Overlay View -->
+      <div id="unified-view" class="hidden chart-card p-4 sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="unified-title" class="text-sm sm:text-base font-bold text-slate-900"></h3>
+            <p id="unified-sub" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <span id="unified-scale-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200"></span>
+        </div>
+        <div class="relative h-96 sm:h-[460px] w-full">
+          <canvas id="chart-unified"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cost Pass-Through: Upstream Media Surge -> Finished Wireless Product Price Rise -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="impact-heading" class="text-base sm:text-lg font-bold text-slate-900"></h3>
+      </div>
+      <div id="impact-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Verified Data Matrix Table -->
+    <section id="section-table" class="chart-card overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 id="table-title" class="text-base sm:text-lg font-bold text-slate-900"></h3>
+          <p id="table-sub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <span id="table-base-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr id="table-head-row" class="bg-slate-50 text-slate-600 border-b border-slate-200"></tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Authoritative Traceable Sources -->
+    <section id="section-sources" class="space-y-3 pb-6">
+      <div>
+        <h3 id="sources-heading" class="text-base sm:text-lg font-bold text-slate-900"></h3>
+        <p id="sources-sub" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <div id="sources-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- In-page Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg"></div>
+
+  <script>
+    // ===================== 1. VERIFIED CORE UPWARD SERIES =====================
+    const SERIES_DATA = [
+      {
+        id: "dram",
+        tier: "A",
+        color: "#C81E1E",
+        dashedLast: true,
+        index: [100.0, 97.5, 109.7, 161.8, 316.3, 507.7, 586.4, 659.7],
+        raw: {
+          zh: ["基期(环比-10.5%)", "环比 -2.5%", "环比 +12.5%", "环比 +47.5%", "环比 +95.5%", "环比 +60.5%", "环比 +15.5%", "环比 +12.5%(4Q26E)"],
+          en: ["Base (-10.5% QoQ)", "-2.5% QoQ", "+12.5% QoQ", "+47.5% QoQ", "+95.5% QoQ", "+60.5% QoQ", "+15.5% QoQ", "+12.5% QoQ (4Q26E)"],
+          ru: ["База (-10,5% кв/кв)", "-2,5% кв/кв", "+12,5% кв/кв", "+47,5% кв/кв", "+95,5% кв/кв", "+60,5% кв/кв", "+15,5% кв/кв", "+12,5% кв/кв (4Q26E)"]
+        },
+        name: {
+          zh: "常规 DRAM 存储芯片",
+          en: "Conventional DRAM Contract",
+          ru: "Контрактные цены DRAM"
+        },
+        bom: {
+          zh: "基站 BBU / 主控板 / WLAN AP 核心存储",
+          en: "Base Station BBU / Control Board / WLAN AP Memory",
+          ru: "Блоки BBU / платы управления / память WLAN AP"
+        },
+        latestLabel: { zh: "+560% (4Q26E)", en: "+560% (4Q26E)", ru: "+560% (4Q26E)" },
+        sourceKey: "TrendForce / NextMSC",
+        sourceUrl: "https://www.nextmsc.com/industry-deep-dive/dram-nand-price-tracker-quarterly"
+      },
+      {
+        id: "fiber",
+        tier: "A",
+        color: "#1D4ED8",
+        dashedLast: true,
+        index: [100.0, 100.0, 100.0, 103.4, 243.7, 450.9, 513.5, 513.5],
+        raw: {
+          zh: ["¥18.85/芯公里", "¥18.85/芯公里", "¥18.85/芯公里", "¥19.50(<¥20)", "CRU指数263.0(+144%)", "¥85–120(4月现货)", "¥96.8(8月CRU现货)", "维持高位(集采¥81 +330%)"],
+          en: ["¥18.85/F-km", "¥18.85/F-km", "¥18.85/F-km", "¥19.50 (<¥20)", "CRU Idx 263.0 (+144%)", "¥85–120 (Apr Spot)", "¥96.8 (Aug CRU Spot)", "Elevated (CMCC ¥81 +330%)"],
+          ru: ["¥18,85/вол.-км", "¥18,85/вол.-км", "¥18,85/вол.-км", "¥19,50 (<¥20)", "Инд. CRU 263,0 (+144%)", "¥85–120 (спот апр.)", "¥96,8 (спот CRU авг.)", "Высокий уровень (CMCC ¥81)"]
+        },
+        name: {
+          zh: "G.652.D 裸光纤",
+          en: "G.652.D Bare Optical Fiber",
+          ru: "Оптоволокно G.652.D"
+        },
+        bom: {
+          zh: "无线前传 / 回传光缆核心介质",
+          en: "Wireless Fronthaul / Backhaul Optical Media",
+          ru: "Оптическая среда Fronthaul / Backhaul"
+        },
+        latestLabel: { zh: "+414% 现货 / +330% 集采", en: "+414% Spot / +330% Tender", ru: "+414% спот / +330% тендер" },
+        sourceKey: "CRU Group",
+        sourceUrl: "https://www.crugroup.com/en/communities/thought-leadership/2026/china-mobile-2026-2027-optical-cable-tender-set-new-benchmarks/"
+      },
+      {
+        id: "ccl",
+        tier: "A",
+        color: "#D97706",
+        dashedLast: false,
+        index: [100.0, 100.0, 107.0, 129.5, 142.4, 218.0, 269.8, 310.2],
+        raw: {
+          zh: ["基期(2月+¥5/张)", "横盘稳定", "8月+¥10/张", "12月连涨2轮各+10%", "3月全系列+10%", "4-6月连续4轮提价", "7-8月再涨2轮", "10月薄布/PP+15%"],
+          en: ["Base (Feb +¥5/sh)", "Stable", "Aug +¥10/sh", "Dec 2x +10% hikes", "Mar +10% all specs", "Apr–Jun 4 hikes", "Jul–Aug 2 hikes", "Oct Thin-Cloth +15%"],
+          ru: ["База (фев. +¥5)", "Стабильно", "Авг. +¥10/лист", "Дек. 2× +10%", "Март +10% на всё", "Апр–июнь 4 повыш.", "Июль–авг. 2 повыш.", "Окт. тонкая ткань +15%"]
+        },
+        name: {
+          zh: "覆铜板 CCL / 电子布",
+          en: "CCL Laminate / Glass Cloth",
+          ru: "Фольг. стеклотекстолит CCL"
+        },
+        bom: {
+          zh: "AAU / RRU 射频板与高速多层 PCB 介质",
+          en: "AAU / RRU RF Boards & High-Speed PCB Substrates",
+          ru: "ВЧ-платы AAU/RRU и высокоскоростные PCB"
+        },
+        latestLabel: { zh: "+210% (年内8+轮)", en: "+210% (8+ Hikes)", ru: "+210% (8+ повышений)" },
+        sourceKey: "Kingboard / TrendForce",
+        sourceUrl: "https://www.trendforce.com/news/2026/05/06/news-ai-demand-tightens-ccl-supply-drives-advance-orders-price-hikes-and-expansion/"
+      },
+      {
+        id: "tin",
+        tier: "B",
+        color: "#0F766E",
+        dashedLast: false,
+        index: [100.0, 101.7, 106.7, 119.6, 152.4, 162.7, 169.7, 162.4],
+        raw: {
+          zh: ["$31,831/吨", "$32,363/吨", "$33,976/吨", "$38,065/吨", "$48,519/吨", "$51,802/吨", "$54,023/吨(峰值)", "$51,696/吨(10月)"],
+          en: ["$31,831/mt", "$32,363/mt", "$33,976/mt", "$38,065/mt", "$48,519/mt", "$51,802/mt", "$54,023/mt (Peak)", "$51,696/mt (Oct)"],
+          ru: ["$31 831/т", "$32 363/т", "$33 976/т", "$38 065/т", "$48 519/т", "$51 802/т", "$54 023/т (пик)", "$51 696/т (окт.)"]
+        },
+        name: {
+          zh: "LME 锡 Tin",
+          en: "LME Tin",
+          ru: "Олово LME"
+        },
+        bom: {
+          zh: "无线设备 PCBA 贴片焊料 / BGA 植球",
+          en: "Wireless PCBA SMT Solder / BGA Balls",
+          ru: "Припой SMT для PCBA / пайка BGA"
+        },
+        latestLabel: { zh: "$51,696/吨 (+62%)", en: "$51,696/mt (+62%)", ru: "$51 696/т (+62%)" },
+        sourceKey: "World Bank Pink Sheet",
+        sourceUrl: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-November-2026.pdf"
+      },
+      {
+        id: "copper",
+        tier: "B",
+        color: "#EA580C",
+        dashedLast: false,
+        index: [100.0, 101.7, 104.9, 118.8, 137.2, 142.7, 150.9, 155.1],
+        raw: {
+          zh: ["$9,354/吨", "$9,515/吨", "$9,808/吨", "$11,112/吨", "$12,831/吨", "$13,349/吨", "$14,114/吨", "$14,508/吨(新高)"],
+          en: ["$9,354/mt", "$9,515/mt", "$9,808/mt", "$11,112/mt", "$12,831/mt", "$13,349/mt", "$14,114/mt", "$14,508/mt (ATH)"],
+          ru: ["$9 354/т", "$9 515/т", "$9 808/т", "$11 112/т", "$12 831/т", "$13 349/т", "$14 114/т", "$14 508/т (рекорд)"]
+        },
+        name: {
+          zh: "LME 铜 Copper",
+          en: "LME Copper",
+          ru: "Медь LME"
+        },
+        bom: {
+          zh: "射频馈线 / PCB 铜箔 / 站点电源线缆",
+          en: "RF Feeder Cables / PCB Copper Foil / Power Cables",
+          ru: "ВЧ-фидеры / медная фольга PCB / силовые кабели"
+        },
+        latestLabel: { zh: "$14,508/吨 (+55%)", en: "$14,508/mt (+55%)", ru: "$14 508/т (+55%)" },
+        sourceKey: "World Bank Pink Sheet",
+        sourceUrl: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-November-2026.pdf"
+      }
+    ];
+
+    // ===================== 2. FULL TRILINGUAL I18N DICTIONARY =====================
+    const I18N = {
+      zh: {
+        pageTitle: "全球无线核心介质涨价走势与成品价格上行趋势（2025–2026）",
+        navTitle: "无线核心介质涨价走势与成品价格趋势",
+        navSubtitle: "上游五大核心介质单边走高 · 权威公开数据可溯源",
+        exportBtn: "导出高清图",
+        heroBadge: "核心结论 · 上游介质涨价正持续推高无线成品价格",
+        heroTitle: "全球无线核心介质持续走高，驱动无线成品价格进入上行通道（2025–2026）",
+        heroDesc: "聚焦无线产品最核心且呈持续上涨趋势的五大上游介质——存储芯片（DRAM）、G.652.D 光纤、覆铜板（CCL/电子布）、LME 锡与 LME 铜（统一以 2025 Q1 = 100 标准化）。全链条核心介质在 2026 年创下历史高位，成本压力加速向基站 AAU/RRU/BBU 及 WLAN 整机传导，无线成品价格将持续走高。",
+        jumpCharts: "核心介质走势图",
+        jumpTable: "原始数据明细",
+        jumpSources: "权威信息来源",
+        periods: ["25Q1", "25Q2", "25Q3", "25Q4", "26Q1", "26Q2", "26Q3", "26Q4/10月"],
+        yAxis: "标准化价格指数 (2025 Q1 = 100)",
+        viewLabel: "视图模式",
+        modeDual: "双梯队分图（推荐）",
+        modeUnified: "全品类同图对比",
+        scaleLinear: "当前：线性坐标（切换对数）",
+        scaleLog: "当前：对数坐标（切换线性）",
+        scaleBadgeLinear: "线性坐标 · 直观呈现绝对涨幅差",
+        scaleBadgeLog: "对数坐标 · 兼顾高倍与稳健涨幅",
+        filterHint: "点击下方标签可筛选显示对应介质，鼠标悬停查看真实单价与成品映射",
+        panelATitle: "A. 电子与光传输核心介质（数倍级单边攀升）",
+        panelATag: "持续走高 · 3.1x – 6.6x",
+        panelASub: "常规 DRAM（4Q26E 虚线为预测）、G.652.D 光纤（8月 CRU 现货高位）与覆铜板 CCL",
+        panelBTitle: "B. 关键导电与焊接金属（持续攀升至历史高位）",
+        panelBTag: "World Bank 官方月报 · 创新高",
+        panelBSub: "LME 铜连续 7 期单边上涨至 $14,508/吨历史新高，LME 锡稳居 $51,696+/吨高位",
+        unifiedTitle: "五大无线核心介质价格指数同图对比（2025 Q1 = 100）",
+        unifiedSub: "全部核心介质呈一致上行趋势，切换对数坐标可更清晰对比各品类增速",
+        tooltipBom: "无线成品应用",
+        kpis: [
+          { title: "常规 DRAM 存储", val: "660", delta: "+560%", sub: "1Q26 单季+95.5% · 4Q26E 续涨", color: "border-l-red-600", badge: "bg-red-50 text-red-700" },
+          { title: "G.652.D 裸光纤", val: "¥96.8", delta: "+414%", sub: "8月CRU现货 ¥96.8 · 集采 ¥81", color: "border-l-blue-600", badge: "bg-blue-50 text-blue-700" },
+          { title: "覆铜板 CCL / 电子布", val: "310", delta: "+210%", sub: "建滔年内 8+ 轮提价 · 持续紧缺", color: "border-l-amber-500", badge: "bg-amber-50 text-amber-800" },
+          { title: "LME 锡 (PCBA 焊料)", val: "$51,696/吨", delta: "+62.4%", sub: "3Q26 峰值 $54,023 · 维持高位", color: "border-l-teal-600", badge: "bg-teal-50 text-teal-700" },
+          { title: "LME 铜 (历史新高)", val: "$14,508/吨", delta: "+55.1%", sub: "连续 7 期单边上行创新高", color: "border-l-orange-600", badge: "bg-orange-50 text-orange-700" }
+        ],
+        impactHeading: "成本传导机制：为何无线成品价格将持续走高？",
+        impacts: [
+          {
+            badge: "传导链路 01 · BBU / 主控与 WLAN AP",
+            title: "DRAM 暴涨 +560%，直接抬升基带与接入整机成本",
+            body: "AI 服务器与 HBM 持续挤占全球存储晶圆产能，常规 DRAM 合约价自 25Q3 起连续五个季度大幅跳涨（4Q26 仍预计续涨 10–15%），无线 BBU、主控单板及企业级 WLAN AP 的核心器件 BOM 刚性上升。"
+          },
+          {
+            badge: "传导链路 02 · AAU / RRU 射频与 PCB 板卡",
+            title: "CCL (+210%) + 铜 (+55%) + 锡 (+62%) 三重叠加",
+            body: "高频高速覆铜板受铜箔与薄型电子布织布机产能瓶颈制约（缺口延续至 2027 年），叠加 LME 铜创 $14,508/吨历史新高及 LME 锡维持 $51,696/吨高位，无线射频单板、功放与馈线制造成本全面走高。"
+          },
+          {
+            badge: "传导链路 03 · 无线站点前传与回传配套",
+            title: "G.652.D 光纤飙升 4–5 倍，推升端到端交付总价",
+            body: "受 AI 数据中心与新兴需求爆发拉动，CRU 监测中国 G.652.D 现货达 ¥96.8/芯公里（+414%），中国移动 2026/2027 集采折算裸纤亦大涨 330% 至 ¥81/芯公里，显著抬高无线网络端到端建网成品价格。"
+          }
+        ],
+        tableTitle: "五大无线核心上涨介质原始价格明细（可溯源核验）",
+        tableSub: "所有数值均来自公开权威报告，括号内为标准化指数（2025 Q1 = 100）",
+        tableBaseBadge: "基期：2025 Q1 = 100",
+        tableHeaders: ["核心介质", "对应无线成品部位", "25Q1 (基期)", "26Q1", "26Q2", "26Q3", "26Q4 / 10月", "累计涨幅", "权威来源"],
+        sourcesHeading: "权威可溯源信息来源清单",
+        sourcesSub: "点击卡片链接可直接跳转至世界银行、CRU、TrendForce 等原始发布页面或官方 PDF 进行核验",
+        openSource: "访问原始来源 ↗",
+        toastExported: "已导出当前高清走势图 PNG",
+        sources: [
+          {
+            org: "World Bank 世界银行",
+            date: "2026年11月3日",
+            title: "Commodity Price Data (The Pink Sheet) — November 2026",
+            desc: "官方月度大宗商品均价报告，提供 LME 铜（10月创新高 $14,508/吨）与 LME 锡（3Q26 峰值 $54,023/吨，10月 $51,696/吨）实际均价。",
+            url: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-November-2026.pdf"
+          },
+          {
+            org: "World Bank 世界银行",
+            date: "2026年4月2日",
+            title: "Commodity Price Data (The Pink Sheet) — April 2026",
+            desc: "提供 2025 Q1–2025 Q4 全年分季度金属基准均价（铜 $9,354/吨、锡 $31,831/吨），确保 25Q1 基期严谨可溯源。",
+            url: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-April-2026.pdf"
+          },
+          {
+            org: "CRU Group 英国商品研究所",
+            date: "2026年9月14日",
+            title: "China Mobile 2026/2027 optical cable tender set new benchmarks",
+            desc: "全球光通信定价权威机构，披露中国移动 2026/2027 光缆集采折算裸纤价达 ¥81.0/芯公里(+329.8%)，8 月中国现货达 ¥96.8/芯公里。",
+            url: "https://www.crugroup.com/en/communities/thought-leadership/2026/china-mobile-2026-2027-optical-cable-tender-set-new-benchmarks/"
+          },
+          {
+            org: "ZeroLine Connect (引自 CRU)",
+            date: "2026年10月24日",
+            title: "Fiber optic cable prices in 2026: what fiber, cable and FTTH parts cost",
+            desc: "汇总 CRU 全球光纤价格指数（2026 年 1 月 107.9 飙升至 3 月 263.0）及 2025 年底至 2026 年 4 月 G.652.D 现货区间（¥85–120/芯公里）。",
+            url: "https://connect.zerolineai.com/guides/fiber-optic-cable-prices/"
+          },
+          {
+            org: "TrendForce / NextMSC",
+            date: "2026年10月9日",
+            title: "DRAM/NAND Price Tracker: Quarterly Trends, 2025–2026",
+            desc: "完整收录 TrendForce 2025 Q1 至 2026 Q4E 常规 DRAM 合约价季度环比（1Q26 实绩 +93–98%，4Q26 预测 +10–15%）。",
+            url: "https://www.nextmsc.com/industry-deep-dive/dram-nand-price-tracker-quarterly"
+          },
+          {
+            org: "TrendForce & 建滔积层板调价函",
+            date: "2026年5月–10月",
+            title: "CCL Market Tightens (Korea Import +74.5% YoY) & 建滔多轮调价公告",
+            desc: "TrendForce 援引韩国海关 2026 年 3 月 CCL 进口均价首破 $20,728/吨（同比+74.5%）；结合建滔积层板 2025–2026 年 8+ 轮官方调价函复利测算。",
+            url: "https://www.trendforce.com/news/2026/05/06/news-ai-demand-tightens-ccl-supply-drives-advance-orders-price-hikes-and-expansion/"
+          }
+        ]
+      },
+      en: {
+        pageTitle: "Global Wireless Core Media Price Surge & Equipment Price Trend (2025–2026)",
+        navTitle: "Wireless Core Media Surge & Finished Product Price Trend",
+        navSubtitle: "Sustained Upward Cost Drivers · Authoritative Traceable Data",
+        exportBtn: "Export HD PNG",
+        heroBadge: "Key Takeaway · Rising Core Media Costs Drive Higher Finished Wireless Prices",
+        heroTitle: "Sustained Surge in Core Wireless Media Is Pushing Finished Equipment Prices Higher (2025–2026)",
+        heroDesc: "Focused on the five core wireless BOM media showing sustained upward trajectories—DRAM memory, G.652.D optical fiber, CCL/glass cloth, LME Tin, and LME Copper (indexed to 2025 Q1 = 100). Structural supply tightness across every tier is passing through directly to base stations (AAU/RRU/BBU) and WLAN AP finished prices.",
+        jumpCharts: "Core Media Charts",
+        jumpTable: "Raw Data Matrix",
+        jumpSources: "Authoritative Sources",
+        periods: ["25Q1", "25Q2", "25Q3", "25Q4", "26Q1", "26Q2", "26Q3", "26Q4/Oct"],
+        yAxis: "Normalized Price Index (2025 Q1 = 100)",
+        viewLabel: "View Mode",
+        modeDual: "Tiered Dual-Panel",
+        modeUnified: "Unified Overlay",
+        scaleLinear: "Scale: Linear (Switch to Log)",
+        scaleLog: "Scale: Log (Switch to Linear)",
+        scaleBadgeLinear: "Linear Scale · Direct Magnitude",
+        scaleBadgeLog: "Log Scale · Multi-Tier Growth Rate",
+        filterHint: "Click pills below to toggle series; hover over any point for actual market prices & equipment mapping",
+        panelATitle: "A. Electronic & Optical Core Media (Multi-Fold Surge)",
+        panelATag: "Sustained Uptrend · 3.1x – 6.6x",
+        panelASub: "Conventional DRAM (4Q26E dashed forecast), G.652.D Optical Fiber (Aug CRU spot plateau) & CCL",
+        panelBTitle: "B. Core Conductive & Solder Metals (Record Highs)",
+        panelBTag: "World Bank Pink Sheet · All-Time Highs",
+        panelBSub: "LME Copper rose 7 straight periods to an ATH of $14,508/mt; LME Tin holds near $51,696–54,023/mt",
+        unifiedTitle: "Five Core Rising Wireless Media — Unified Index View (2025 Q1 = 100)",
+        unifiedSub: "All five core wireless media show synchronized upward trajectories; switch to Log scale to compare rates",
+        tooltipBom: "Finished Product Impact",
+        kpis: [
+          { title: "Conventional DRAM", val: "660", delta: "+560%", sub: "1Q26 +95.5% QoQ · 4Q26E rising", color: "border-l-red-600", badge: "bg-red-50 text-red-700" },
+          { title: "G.652.D Bare Fiber", val: "¥96.8", delta: "+414%", sub: "Aug CRU Spot ¥96.8 · CMCC ¥81", color: "border-l-blue-600", badge: "bg-blue-50 text-blue-700" },
+          { title: "CCL / Glass Cloth", val: "310", delta: "+210%", sub: "Kingboard 8+ hikes · Tight to 2027", color: "border-l-amber-500", badge: "bg-amber-50 text-amber-800" },
+          { title: "LME Tin (SMT Solder)", val: "$51,696/mt", delta: "+62.4%", sub: "3Q26 peak $54,023 · Sustained high", color: "border-l-teal-600", badge: "bg-teal-50 text-teal-700" },
+          { title: "LME Copper (ATH)", val: "$14,508/mt", delta: "+55.1%", sub: "7 straight periods up to record high", color: "border-l-orange-600", badge: "bg-orange-50 text-orange-700" }
+        ],
+        impactHeading: "Cost Pass-Through: Why Finished Wireless Equipment Prices Keep Rising",
+        impacts: [
+          {
+            badge: "Pass-Through 01 · BBU / Control & WLAN AP",
+            title: "DRAM Surge (+560%) Lifts Baseband & AP Hardware Cost",
+            body: "AI servers and HBM continue absorbing global wafer capacity, driving five straight quarters of DRAM contract price hikes (with another +10–15% projected in 4Q26) and structurally raising BBU and WLAN AP BOM costs."
+          },
+          {
+            badge: "Pass-Through 02 · AAU / RRU RF & Multilayer PCBs",
+            title: "Triple Squeeze: CCL (+210%) + Copper (+55%) + Tin (+62%)",
+            body: "Thin glass-cloth loom bottlenecks (extending into 2027), record LME Copper ($14,508/mt), and elevated LME Tin ($51,696/mt) directly compound manufacturing costs across AAU/RRU RF boards, feeders, and PCBA assembly."
+          },
+          {
+            badge: "Pass-Through 03 · Wireless Fronthaul & Backhaul",
+            title: "G.652.D Fiber Up 4–5x, Raising End-to-End Site Pricing",
+            body: "AI data center demand lifted China G.652.D spot fiber to RMB 96.8/F-km (+414% per CRU) and China Mobile's 2026/2027 tender benchmark by +330% to RMB 81/F-km, pushing up turnkey wireless deployment pricing."
+          }
+        ],
+        tableTitle: "Verified Raw Price & Index Matrix (Five Core Rising Media)",
+        tableSub: "All figures sourced from official publications; values in parentheses show Index (2025 Q1 = 100)",
+        tableBaseBadge: "Base: 2025 Q1 = 100",
+        tableHeaders: ["Core Media", "Wireless Equipment Impact", "25Q1 (Base)", "26Q1", "26Q2", "26Q3", "26Q4 / Oct", "Cumulative", "Source"],
+        sourcesHeading: "Authoritative Traceable Sources",
+        sourcesSub: "Click any card link below to verify directly against the original institutional report or official PDF",
+        openSource: "Open Original Source ↗",
+        toastExported: "Exported HD chart PNG",
+        sources: [
+          {
+            org: "The World Bank",
+            date: "Nov 3, 2026",
+            title: "Commodity Price Data (The Pink Sheet) — November 2026",
+            desc: "Official monthly commodity price averages confirming LME Copper ATH ($14,508/mt in Oct 2026) and LME Tin ($54,023/mt Q3 peak; $51,696/mt Oct).",
+            url: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-November-2026.pdf"
+          },
+          {
+            org: "The World Bank",
+            date: "Apr 2, 2026",
+            title: "Commodity Price Data (The Pink Sheet) — April 2026",
+            desc: "Provides official Q1–Q4 2025 quarterly baselines (Copper $9,354/mt, Tin $31,831/mt) for consistent 25Q1 indexing.",
+            url: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-April-2026.pdf"
+          },
+          {
+            org: "CRU Group",
+            date: "Sep 14, 2026",
+            title: "China Mobile 2026/2027 optical cable tender set new benchmarks",
+            desc: "Leading telecom cable benchmark agency reporting China Mobile's implied bare fiber price at RMB 81.0/F-km (+329.8%) and Aug spot at RMB 96.8/F-km.",
+            url: "https://www.crugroup.com/en/communities/thought-leadership/2026/china-mobile-2026-2027-optical-cable-tender-set-new-benchmarks/"
+          },
+          {
+            org: "ZeroLine Connect (citing CRU)",
+            date: "Oct 24, 2026",
+            title: "Fiber optic cable prices in 2026: what fiber, cable and FTTH parts cost",
+            desc: "Tracks CRU's global fiber price index jump (107.9 in Jan to 263.0 in Mar 2026) and Apr 2026 China G.652.D spot range (RMB 85–120/F-km).",
+            url: "https://connect.zerolineai.com/guides/fiber-optic-cable-prices/"
+          },
+          {
+            org: "TrendForce / NextMSC",
+            date: "Oct 9, 2026",
+            title: "DRAM/NAND Price Tracker: Quarterly Trends, 2025–2026",
+            desc: "Compiles TrendForce's 1Q25–4Q26E conventional DRAM quarterly contract price changes (1Q26 actual +93–98% QoQ; 4Q26 forecast +10–15%).",
+            url: "https://www.nextmsc.com/industry-deep-dive/dram-nand-price-tracker-quarterly"
+          },
+          {
+            org: "TrendForce & Kingboard Notices",
+            date: "May–Oct 2026",
+            title: "CCL Market Tightens (Korea Import +74.5% YoY) & Kingboard Price Hikes",
+            desc: "TrendForce citing Korea Customs March 2026 CCL import price at $20,728/mt (+74.5% YoY), cross-checked with Kingboard's 8+ official 2026 hike notices.",
+            url: "https://www.trendforce.com/news/2026/05/06/news-ai-demand-tightens-ccl-supply-drives-advance-orders-price-hikes-and-expansion/"
+          }
+        ]
+      },
+      ru: {
+        pageTitle: "Рост цен на ключевые среды и удорожание беспроводного оборудования (2025–2026)",
+        navTitle: "Рост цен на среды и удорожание оборудования Wireless",
+        navSubtitle: "Устойчивый восходящий тренд · Проверяемые авторитетные источники",
+        exportBtn: "Экспорт HD PNG",
+        heroBadge: "Ключевой вывод · Удорожание сред ведет к устойчивому росту цен на готовое оборудование",
+        heroTitle: "Устойчивый рост цен на ключевые среды толкает вверх стоимость беспроводного оборудования (2025–2026)",
+        heroDesc: "В фокусе — пять базовых сред для беспроводного оборудования с устойчивой восходящей динамикой: память DRAM, оптоволокно G.652.D, стеклотекстолит CCL, олово и медь LME (индекс 2025 Q1 = 100). Рекордный рост стоимости сырья ускоренно переносится на себестоимость базовых станций AAU/RRU/BBU и точек доступа WLAN, формируя устойчивый рост цен на готовую продукцию.",
+        jumpCharts: "Графики роста",
+        jumpTable: "Таблица данных",
+        jumpSources: "Источники данных",
+        periods: ["25Q1", "25Q2", "25Q3", "25Q4", "26Q1", "26Q2", "26Q3", "26Q4/окт."],
+        yAxis: "Индекс цен (2025 Q1 = 100)",
+        viewLabel: "Режим отображения",
+        modeDual: "Две панели по темпам роста",
+        modeUnified: "Единый сводный график",
+        scaleLinear: "Шкала: Линейная (перекл. на лог.)",
+        scaleLog: "Шкала: Логарифмическая (на линейн.)",
+        scaleBadgeLinear: "Линейная шкала · Абсолютный масштаб",
+        scaleBadgeLog: "Логарифмическая шкала · Сравнение темпов",
+        filterHint: "Нажимайте на метки ниже для фильтрации; наведите курсор на точку для просмотра фактической цены",
+        panelATitle: "A. Электронные и оптические среды (кратный рост)",
+        panelATag: "Устойчивый рост · 3,1x – 6,6x",
+        panelASub: "Память DRAM (пунктир 4Q26E — прогноз), оптоволокно G.652.D (спот CRU) и текстолит CCL",
+        panelBTitle: "B. Ключевые металлы (выход на исторические максимумы)",
+        panelBTag: "World Bank Pink Sheet · Рекорды",
+        panelBSub: "Медь LME выросла 7 периодов подряд до рекорда $14 508/т; олово LME держится на уровне $51 696–54 023/т",
+        unifiedTitle: "Пять ключевых растущих сред — сводный индекс (2025 Q1 = 100)",
+        unifiedSub: "Все ключевые позиции демонстрируют синхронный рост; переключите на логарифмическую шкалу для сравнения темпов",
+        tooltipBom: "Влияние на продукт",
+        kpis: [
+          { title: "Память DRAM", val: "660", delta: "+560%", sub: "1Q26 +95,5% · рост в 4Q26E", color: "border-l-red-600", badge: "bg-red-50 text-red-700" },
+          { title: "Волокно G.652.D", val: "¥96,8", delta: "+414%", sub: "Спот CRU ¥96,8 · Тендер ¥81", color: "border-l-blue-600", badge: "bg-blue-50 text-blue-700" },
+          { title: "Текстолит CCL", val: "310", delta: "+210%", sub: "8+ повышений Kingboard в 2026", color: "border-l-amber-500", badge: "bg-amber-50 text-amber-800" },
+          { title: "Олово LME (припой)", val: "$51 696/т", delta: "+62,4%", sub: "Пик 3Q26 $54 023 · высокий уровень", color: "border-l-teal-600", badge: "bg-teal-50 text-teal-700" },
+          { title: "Медь LME (рекорд)", val: "$14 508/т", delta: "+55,1%", sub: "7 периодов непрерывного роста", color: "border-l-orange-600", badge: "bg-orange-50 text-orange-700" }
+        ],
+        impactHeading: "Механизм переноса затрат: почему цены на готовое оборудование Wireless будут расти",
+        impacts: [
+          {
+            badge: "Канал 01 · BBU / платы управления и WLAN AP",
+            title: "Скачок DRAM (+560%) напрямую удорожает базовые блоки и AP",
+            body: "ИИ-серверы и HBM поглощают мировые мощности по выпуску памяти, вызвав пять кварталов непрерывного роста контрактных цен DRAM (прогноз 4Q26: еще +10–15%) и жесткое удорожание BOM блоков BBU и WLAN AP."
+          },
+          {
+            badge: "Канал 02 · ВЧ-тракт AAU / RRU и многослойные PCB",
+            title: "Тройное давление: CCL (+210%) + Медь (+55%) + Олово (+62%)",
+            body: "Дефицит тонкой стеклоткани (сохранится до 2027 г.), исторический максимум меди LME ($14 508/т) и высокие цены на олово ($51 696/т) комплексно повышают себестоимость ВЧ-плат AAU/RRU, фидеров и монтажа PCBA."
+          },
+          {
+            badge: "Канал 03 · Оптический Fronthaul / Backhaul",
+            title: "Рост цен на волокно G.652.D в 4–5 раз удорожает развертывание",
+            body: "Взрывной спрос ИИ-ЦОД поднял спот G.652.D до ¥96,8/вол.-км (+414% по CRU) и цену тендера China Mobile на +330% до ¥81/вол.-км, напрямую увеличивая итоговую стоимость комплексных беспроводных решений."
+          }
+        ],
+        tableTitle: "Детальная матрица фактических цен и индексов (5 ключевых сред)",
+        tableSub: "Все значения взяты из официальных отчетов; в скобках указан индекс (2025 Q1 = 100)",
+        tableBaseBadge: "База: 2025 Q1 = 100",
+        tableHeaders: ["Ключевая среда", "Влияние на продукт Wireless", "25Q1 (База)", "26Q1", "26Q2", "26Q3", "26Q4 / окт.", "Рост к 25Q1", "Источник"],
+        sourcesHeading: "Авторитетные проверяемые источники информации",
+        sourcesSub: "Нажмите на ссылку в карточке для перехода к официальному отчету или PDF-документу",
+        openSource: "Открыть первоисточник ↗",
+        toastExported: "HD-график сохранен в PNG",
+        sources: [
+          {
+            org: "Всемирный банк (World Bank)",
+            date: "3 нояб. 2026 г.",
+            title: "Commodity Price Data (The Pink Sheet) — November 2026",
+            desc: "Официальный ежемесячный бюллетень цен: рекорд меди LME ($14 508/т в окт. 2026 г.) и олово LME (пик 3Q26 $54 023/т; окт. $51 696/т).",
+            url: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-November-2026.pdf"
+          },
+          {
+            org: "Всемирный банк (World Bank)",
+            date: "2 апр. 2026 г.",
+            title: "Commodity Price Data (The Pink Sheet) — April 2026",
+            desc: "Официальная квартальная база 2025 г. (медь $9 354/т, олово $31 831/т) для точного индексирования к 25Q1.",
+            url: "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-April-2026.pdf"
+          },
+          {
+            org: "CRU Group",
+            date: "14 сент. 2026 г.",
+            title: "China Mobile 2026/2027 optical cable tender set new benchmarks",
+            desc: "Ведущее агентство рынка оптоволокна: цена волокна в тендере China Mobile ¥81,0/вол.-км (+329,8%), спот в авг. ¥96,8/вол.-км.",
+            url: "https://www.crugroup.com/en/communities/thought-leadership/2026/china-mobile-2026-2027-optical-cable-tender-set-new-benchmarks/"
+          },
+          {
+            org: "ZeroLine Connect (по данным CRU)",
+            date: "24 окт. 2026 г.",
+            title: "Fiber optic cable prices in 2026: what fiber, cable and FTTH parts cost",
+            desc: "Фиксирует скачок глобального индекса волокна CRU (с 107,9 в янв. до 263,0 в марте 2026 г.) и спотовый диапазон G.652.D ¥85–120 в апр. 2026 г.",
+            url: "https://connect.zerolineai.com/guides/fiber-optic-cable-prices/"
+          },
+          {
+            org: "TrendForce / NextMSC",
+            date: "9 окт. 2026 г.",
+            title: "DRAM/NAND Price Tracker: Quarterly Trends, 2025–2026",
+            desc: "Сводка квартальной динамики контрактных цен DRAM от TrendForce (1Q26 факт +93–98% кв/кв; 4Q26 прогноз +10–15%).",
+            url: "https://www.nextmsc.com/industry-deep-dive/dram-nand-price-tracker-quarterly"
+          },
+          {
+            org: "TrendForce и уведомления Kingboard",
+            date: "май–окт. 2026 г.",
+            title: "CCL Market Tightens (импорт Кореи +74,5% г/г) и серия повышений Kingboard",
+            desc: "Данные таможни Южной Кореи по импорту CCL ($20 728/т в марте 2026 г., +74,5% г/г) и кумулятивный расчет по 8+ уведомлениям Kingboard.",
+            url: "https://www.trendforce.com/news/2026/05/06/news-ai-demand-tightens-ccl-supply-drives-advance-orders-price-hikes-and-expansion/"
+          }
+        ]
+      }
+    };
+
+    // ===================== 3. APPLICATION STATE =====================
+    const state = {
+      lang: "zh",
+      viewMode: "dual",
+      logScale: false,
+      hiddenSeries: new Set(),
+      charts: { panelA: null, panelB: null, unified: null }
+    };
+
+    try {
+      const savedLang = localStorage.getItem("kz_wireless_lang");
+      if (savedLang && I18N[savedLang]) state.lang = savedLang;
+    } catch (e) {}
+
+    // ===================== 4. CHART BUILDERS =====================
+    function buildDataset(s, lang) {
+      return {
+        label: s.name[lang],
+        data: s.index,
+        borderColor: s.color,
+        backgroundColor: s.color + "18",
+        borderWidth: 3.0,
+        pointRadius: 4.8,
+        pointHoverRadius: 7.2,
+        pointBackgroundColor: "#ffffff",
+        pointBorderColor: s.color,
+        pointBorderWidth: 2.3,
+        tension: 0.16,
+        fill: false,
+        hidden: state.hiddenSeries.has(s.id),
+        segment: s.dashedLast ? {
+          borderDash: (ctx) => (ctx.p0DataIndex === 6 ? [6, 5] : undefined)
+        } : undefined,
+        _metaSeries: s
+      };
+    }
+
+    function createChartConfig(datasets, t, isLog) {
+      return {
+        type: "line",
+        data: {
+          labels: t.periods,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          devicePixelRatio: Math.max(window.devicePixelRatio || 2, 2),
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              position: "top",
+              align: "start",
+              labels: {
+                usePointStyle: true,
+                boxWidth: 8,
+                padding: 12,
+                font: { size: 11.5, weight: "600" },
+                color: "#334155"
+              },
+              onClick: (e, legendItem, legend) => {
+                const ds = legend.chart.data.datasets[legendItem.datasetIndex];
+                if (ds && ds._metaSeries) {
+                  toggleSeries(ds._metaSeries.id);
+                }
+              }
+            },
+            tooltip: {
+              backgroundColor: "rgba(15, 23, 42, 0.95)",
+              titleColor: "#f8fafc",
+              bodyColor: "#e2e8f0",
+              borderColor: "#334155",
+              borderWidth: 1,
+              padding: 12,
+              cornerRadius: 8,
+              titleFont: { size: 12.5, weight: "bold" },
+              bodyFont: { size: 11.5 },
+              callbacks: {
+                label: (ctx) => {
+                  const s = ctx.dataset._metaSeries;
+                  const val = ctx.parsed.y;
+                  const pct = (val - 100).toFixed(1);
+                  const sign = pct >= 0 ? "+" : "";
+                  const rawStr = s.raw[state.lang][ctx.dataIndex];
+                  return `${s.name[state.lang]}: ${val.toFixed(1)} (${sign}${pct}%) | ${rawStr}`;
+                },
+                afterLabel: (ctx) => {
+                  const s = ctx.dataset._metaSeries;
+                  return `   ↳ ${t.tooltipBom}: ${s.bom[state.lang]}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: "#f1f5f9" },
+              ticks: { color: "#334155", font: { size: 11, weight: "600" } }
+            },
+            y: {
+              type: isLog ? "logarithmic" : "linear",
+              title: {
+                display: true,
+                text: t.yAxis,
+                color: "#475569",
+                font: { size: 11, weight: "600" }
+              },
+              grid: { color: "#e2e8f0" },
+              ticks: {
+                color: "#475569",
+                font: { size: 11 },
+                callback: (v) => (Number.isInteger(v) ? v : Number(v).toFixed(0))
+              }
+            }
+          }
+        }
+      };
+    }
+
+    function destroyCharts() {
+      ["panelA", "panelB", "unified"].forEach((key) => {
+        if (state.charts[key]) {
+          state.charts[key].destroy();
+          state.charts[key] = null;
+        }
+      });
+    }
+
+    function renderCharts() {
+      destroyCharts();
+      const t = I18N[state.lang];
+
+      if (state.viewMode === "dual") {
+        const dsA = SERIES_DATA.filter((s) => s.tier === "A").map((s) => buildDataset(s, state.lang));
+        const dsB = SERIES_DATA.filter((s) => s.tier === "B").map((s) => buildDataset(s, state.lang));
+        state.charts.panelA = new Chart(document.getElementById("chart-panel-a"), createChartConfig(dsA, t, false));
+        state.charts.panelB = new Chart(document.getElementById("chart-panel-b"), createChartConfig(dsB, t, false));
+      } else {
+        const dsAll = SERIES_DATA.map((s) => buildDataset(s, state.lang));
+        state.charts.unified = new Chart(document.getElementById("chart-unified"), createChartConfig(dsAll, t, state.logScale));
+      }
+    }
+
+    // ===================== 5. UI RENDERING =====================
+    function toggleSeries(id) {
+      if (state.hiddenSeries.has(id)) {
+        state.hiddenSeries.delete(id);
+      } else {
+        state.hiddenSeries.add(id);
+      }
+      renderChips();
+      renderCharts();
+    }
+
+    function renderChips() {
+      const container = document.getElementById("series-chips");
+      container.innerHTML = "";
+      SERIES_DATA.forEach((s) => {
+        const isHidden = state.hiddenSeries.has(s.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `series-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-white hover:shadow-sm ${isHidden ? "inactive" : ""}`;
+        btn.style.borderColor = isHidden ? "#cbd5e1" : s.color;
+        btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.color}"></span><span>${s.name[state.lang]}</span><span class="text-[11px] opacity-75">(${s.latestLabel[state.lang]})</span>`;
+        btn.addEventListener("click", () => toggleSeries(s.id));
+        container.appendChild(btn);
+      });
+    }
+
+    function renderAll() {
+      const t = I18N[state.lang];
+      document.title = t.pageTitle;
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+
+      document.getElementById("nav-title").textContent = t.navTitle;
+      document.getElementById("nav-subtitle").textContent = t.navSubtitle;
+      document.getElementById("export-btn-label").textContent = t.exportBtn;
+      document.getElementById("hero-badge").textContent = t.heroBadge;
+      document.getElementById("hero-title").textContent = t.heroTitle;
+      document.getElementById("hero-desc").textContent = t.heroDesc;
+      document.getElementById("jump-charts").textContent = t.jumpCharts;
+      document.getElementById("jump-table").textContent = t.jumpTable;
+      document.getElementById("jump-sources").textContent = t.jumpSources;
+
+      const kpiGrid = document.getElementById("kpi-grid");
+      kpiGrid.innerHTML = t.kpis.map((k) => `
+        <div class="chart-card p-3.5 border-l-4 ${k.color}">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 truncate">${k.title}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${k.badge}">${k.delta}</span>
+          </div>
+          <div class="text-xl font-extrabold text-slate-900 mt-1.5">${k.val}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${k.sub}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("view-label").textContent = t.viewLabel;
+      document.getElementById("btn-mode-dual").textContent = t.modeDual;
+      document.getElementById("btn-mode-unified").textContent = t.modeUnified;
+      document.getElementById("btn-mode-dual").classList.toggle("active", state.viewMode === "dual");
+      document.getElementById("btn-mode-unified").classList.toggle("active", state.viewMode === "unified");
+
+      const scaleBtn = document.getElementById("btn-scale-toggle");
+      scaleBtn.classList.toggle("hidden", state.viewMode !== "unified");
+      scaleBtn.textContent = state.logScale ? t.scaleLog : t.scaleLinear;
+      document.getElementById("unified-scale-badge").textContent = state.logScale ? t.scaleBadgeLog : t.scaleBadgeLinear;
+
+      document.getElementById("filter-hint").textContent = t.filterHint;
+      document.getElementById("panel-a-title").textContent = t.panelATitle;
+      document.getElementById("panel-a-tag").textContent = t.panelATag;
+      document.getElementById("panel-a-sub").textContent = t.panelASub;
+      document.getElementById("panel-b-title").textContent = t.panelBTitle;
+      document.getElementById("panel-b-tag").textContent = t.panelBTag;
+      document.getElementById("panel-b-sub").textContent = t.panelBSub;
+      document.getElementById("unified-title").textContent = t.unifiedTitle;
+      document.getElementById("unified-sub").textContent = t.unifiedSub;
+
+      document.getElementById("dual-view").classList.toggle("hidden", state.viewMode !== "dual");
+      document.getElementById("unified-view").classList.toggle("hidden", state.viewMode !== "unified");
+
+      // Cost Pass-Through Impact Cards (NO quoting advice)
+      document.getElementById("impact-heading").textContent = t.impactHeading;
+      document.getElementById("impact-grid").innerHTML = t.impacts.map((imp) => `
+        <div class="chart-card p-4 sm:p-5 space-y-2 border-t-2 border-t-red-600">
+          <div class="inline-flex items-center text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-700">
+            ${imp.badge}
+          </div>
+          <h4 class="text-sm font-bold text-slate-900">${imp.title}</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">${imp.body}</p>
+        </div>
+      `).join("");
+
+      // Data Matrix Table
+      document.getElementById("table-title").textContent = t.tableTitle;
+      document.getElementById("table-sub").textContent = t.tableSub;
+      document.getElementById("table-base-badge").textContent = t.tableBaseBadge;
+      document.getElementById("table-head-row").innerHTML = t.tableHeaders.map((h) =>
+        `<th class="px-3.5 py-3 font-bold whitespace-nowrap">${h}</th>`
+      ).join("");
+
+      document.getElementById("table-body").innerHTML = SERIES_DATA.map((s) => {
+        const latestIdx = s.index[7];
+        const chg = (latestIdx - 100).toFixed(1);
+        const rawArr = s.raw[state.lang];
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-3.5 py-3 font-bold text-slate-900 whitespace-nowrap">
+              <span class="inline-block w-2.5 h-2.5 rounded-full mr-2" style="background:${s.color}"></span>${s.name[state.lang]}
+            </td>
+            <td class="px-3.5 py-3 text-slate-600 min-w-[180px]">${s.bom[state.lang]}</td>
+            <td class="px-3.5 py-3 text-slate-700 whitespace-nowrap">${rawArr[0]}</td>
+            <td class="px-3.5 py-3 text-slate-700 whitespace-nowrap">${rawArr[4]} <span class="text-slate-400">(${s.index[4].toFixed(0)})</span></td>
+            <td class="px-3.5 py-3 text-slate-700 whitespace-nowrap">${rawArr[5]} <span class="text-slate-400">(${s.index[5].toFixed(0)})</span></td>
+            <td class="px-3.5 py-3 text-slate-700 whitespace-nowrap">${rawArr[6]} <span class="text-slate-400">(${s.index[6].toFixed(0)})</span></td>
+            <td class="px-3.5 py-3 font-semibold text-slate-900 whitespace-nowrap">${rawArr[7]} <span class="text-slate-500">(${latestIdx.toFixed(0)})</span></td>
+            <td class="px-3.5 py-3 font-bold whitespace-nowrap ${latestIdx >= 200 ? "text-red-600" : "text-orange-700"}">+${chg}%</td>
+            <td class="px-3.5 py-3 whitespace-nowrap">
+              <a href="${s.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 hover:underline font-semibold text-xs">${s.sourceKey} ↗</a>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // Authoritative Sources Grid
+      document.getElementById("sources-heading").textContent = t.sourcesHeading;
+      document.getElementById("sources-sub").textContent = t.sourcesSub;
+      document.getElementById("sources-grid").innerHTML = t.sources.map((src) => `
+        <div class="chart-card p-4 flex flex-col justify-between gap-3 hover:border-blue-300 transition">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">${src.org}</span>
+              <span class="text-slate-400">${src.date}</span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 leading-snug">${src.title}</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">${src.desc}</p>
+          </div>
+          <a href="${src.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+            ${t.openSource}
+          </a>
+        </div>
+      `).join("");
+
+      renderChips();
+      renderCharts();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-2");
+      setTimeout(() => el.classList.add("opacity-0", "translate-y-2"), 2400);
+    }
+
+    function exportCurrentChart() {
+      const targetCanvas = state.viewMode === "dual"
+        ? document.getElementById("chart-panel-a")
+        : document.getElementById("chart-unified");
+      if (!targetCanvas) return;
+
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = targetCanvas.width;
+      exportCanvas.height = targetCanvas.height;
+      const ctx = exportCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      ctx.drawImage(targetCanvas, 0, 0);
+
+      const link = document.createElement("a");
+      link.download = `wireless_core_media_trends_${state.lang}_${state.viewMode}.png`;
+      link.href = exportCanvas.toDataURL("image/png", 1.0);
+      link.click();
+      showToast(I18N[state.lang].toastExported);
+    }
+
+    // ===================== 6. EVENT LISTENERS =====================
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.lang;
+        try { localStorage.setItem("kz_wireless_lang", state.lang); } catch (e) {}
+        renderAll();
+      });
+    });
+
+    document.getElementById("btn-mode-dual").addEventListener("click", () => {
+      state.viewMode = "dual";
+      renderAll();
+    });
+
+    document.getElementById("btn-mode-unified").addEventListener("click", () => {
+      state.viewMode = "unified";
+      renderAll();
+    });
+
+    document.getElementById("btn-scale-toggle").addEventListener("click", () => {
+      state.logScale = !state.logScale;
+      renderAll();
+    });
+
+    document.getElementById("btn-export-png").addEventListener("click", exportCurrentChart);
+
+    renderAll();
+  </script>
+</body>
+</html>
