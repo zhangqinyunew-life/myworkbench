@@ -213,8 +213,8 @@
     <!-- 主体左右分栏容器（桌面端占满剩余视口高度，移动端上下堆叠） -->
     <div class="flex-1 flex flex-col lg:flex-row gap-3 sm:gap-4 p-3 sm:p-4 lg:h-[calc(100vh-64px)] lg:overflow-hidden">
       
-      <!-- 左侧区域：约 39% 宽度（最小 380px），三列表格 + 分类筛选 + 分页 -->
-      <aside id="hub-left-panel" class="w-full lg:w-[39%] lg:min-w-[380px] lg:max-w-[540px] flex flex-col bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden transition-all duration-200">
+      <!-- 左侧区域：约 27% 宽度（最小 270px，最大 380px），三列表格 + 分类筛选 + 分页 -->
+      <aside id="hub-left-panel" class="w-full lg:w-[27%] lg:min-w-[270px] lg:max-w-[380px] flex flex-col bg-surface-light dark:bg-surface-dark border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden transition-all duration-200">
         <!-- 顶部第一栏：列表标题、复制/下载操作、分类筛选胶囊与轻量搜索框 -->
         <div class="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800/80 space-y-3 shrink-0">
           <div class="flex items-center justify-between gap-2">
@@ -248,9 +248,9 @@
           <table class="w-full text-left border-collapse">
             <thead id="hub-table-head" class="sticky top-0 z-10 bg-canvas-light/95 dark:bg-canvas-dark/95 backdrop-blur-sm border-b border-slate-200/80 dark:border-slate-800/80">
               <tr class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tracking-wide">
-                <th id="hub-col1-head" class="py-2.5 pl-4 pr-2 w-24 whitespace-nowrap">行业</th>
-                <th id="hub-col2-head" class="py-2.5 px-2">客户/项目</th>
-                <th id="hub-col3-head" class="py-2.5 pl-2 pr-4 w-28 text-right whitespace-nowrap">链接</th>
+                <th id="hub-col1-head" class="py-2.5 pl-3 pr-1.5 w-16 whitespace-nowrap">行业</th>
+                <th id="hub-col2-head" class="py-2.5 px-1.5">客户/项目</th>
+                <th id="hub-col3-head" class="py-2.5 pl-1.5 pr-3 w-20 text-right whitespace-nowrap">链接</th>
               </tr>
             </thead>
             <tbody id="hub-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs">
@@ -276,7 +276,6 @@
             <span id="hub-preview-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-medium shrink-0"></span>
             <div class="min-w-0">
               <div id="hub-preview-title" class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">请选择左侧条目进行预览</div>
-              <div id="hub-preview-url" class="text-[11px] font-mono text-slate-400 dark:text-slate-500 truncate"></div>
             </div>
           </div>
 
@@ -444,35 +443,40 @@
             category: 'ISP',
             name: '哈萨克斯坦普惠互联项目洞察',
             desc: '哈电信与 Transtelecom 普惠宽带覆盖与网络建设分析',
-            url: 'https://sites.google.com/view/kazakhtelecomtranstelecom/full-page-embed'
+            url: 'https://sites.google.com/view/kazakhtelecomtranstelecom/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/rural.html'
           },
           {
             id: 'kaz-2',
             category: '政府',
             name: '哈萨克斯坦政府网络洞察',
             desc: '国家政务骨干网架构与数字化基础设施深度洞察',
-            url: 'https://sites.google.com/view/govdeepinsight/full-page-embed'
+            url: 'https://sites.google.com/view/govdeepinsight/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/moi_mod_maidd_nitec_mof.html'
           },
           {
             id: 'kaz-3',
             category: '政府',
             name: '哈萨克斯坦KNB+STS网络洞察',
             desc: '国家安全与技术服务体系专用网络需求及演进洞察',
-            url: 'https://sites.google.com/view/knbsts/full-page-embed'
+            url: 'https://sites.google.com/view/knbsts/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/knb_sts.html'
           },
           {
             id: 'kaz-4',
             category: 'ISP',
             name: '哈电洞察',
             desc: 'Kazakhtelecom 2026 战略规划与核心网络投资动向',
-            url: 'https://sites.google.com/view/kazakhtelecom2026/full-page-embed'
+            url: 'https://sites.google.com/view/kazakhtelecom2026/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/kazakhtelecom.html'
           },
           {
             id: 'kaz-5',
             category: '涨价',
             name: '无线产品相关介质涨价趋势',
             desc: '全球无线核心网与传输介质原材料供应链价格走势',
-            url: 'https://sites.google.com/view/global-wireless-core-media-pri/full-page-embed'
+            url: 'https://sites.google.com/view/global-wireless-core-media-pri/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/global_wireless_core_media_price_surge_equipment_cost_trend_2025_2026.html'
           }
         ];
       }
@@ -1392,7 +1396,6 @@
                   if (saveTimer) clearTimeout(saveTimer);
                   saveTimer = setTimeout(() => {
                     const nextTabs = tabs.map((t) => (t.id === activeTab.id ? { ...t, content: textarea.value } : t));
-                    // 静默写入 state，避免输入过程失焦重绘
                     state.widgetData[cardEl.dataset.instanceId] = {
                       ...data,
                       activeTabId: activeTab.id,
@@ -1620,7 +1623,7 @@
         };
       }
 
-      // 规范化分栏条目数据结构（兼容历史 industry/project 字段）
+      // 规范化分栏条目数据结构（兼容历史 industry/project 字段，支持独立的预览链接 previewUrl）
       function normalizeHubItems(rawItems, fallbackFn) {
         if (!Array.isArray(rawItems)) return fallbackFn();
         return rawItems.map((item, idx) => ({
@@ -1628,19 +1631,63 @@
           category: String(item?.category ?? item?.industry ?? '未分类'),
           name: String(item?.name ?? item?.project ?? ''),
           desc: String(item?.desc ?? ''),
-          url: String(item?.url ?? '')
+          url: String(item?.url ?? ''),
+          previewUrl: String(item?.previewUrl ?? '')
         }));
       }
 
       // 自动迁移与兜底：确保旧缓存与导入数据字段完整、类型安全
       function ensureBuiltinExtensions(targetState) {
         const defaults = getDefaultState();
+        const kazBuiltinDualLinks = [
+          {
+            id: 'kaz-1',
+            name: '哈萨克斯坦普惠互联项目洞察',
+            url: 'https://sites.google.com/view/kazakhtelecomtranstelecom/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/rural.html'
+          },
+          {
+            id: 'kaz-2',
+            name: '哈萨克斯坦政府网络洞察',
+            url: 'https://sites.google.com/view/govdeepinsight/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/moi_mod_maidd_nitec_mof.html'
+          },
+          {
+            id: 'kaz-3',
+            name: '哈萨克斯坦KNB+STS网络洞察',
+            url: 'https://sites.google.com/view/knbsts/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/knb_sts.html'
+          },
+          {
+            id: 'kaz-4',
+            name: '哈电洞察',
+            url: 'https://sites.google.com/view/kazakhtelecom2026/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/kazakhtelecom.html'
+          },
+          {
+            id: 'kaz-5',
+            name: '无线产品相关介质涨价趋势',
+            url: 'https://sites.google.com/view/global-wireless-core-media-pri/full-page-embed',
+            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/global_wireless_core_media_price_surge_equipment_cost_trend_2025_2026.html'
+          }
+        ];
+
         const safeState = {
           theme: targetState?.theme === 'dark' ? 'dark' : 'light',
           searchEngine: SEARCH_ENGINES[targetState?.searchEngine] ? targetState.searchEngine : 'google',
           layout: Array.isArray(targetState?.layout) ? targetState.layout : defaults.layout,
           widgetData: targetState?.widgetData && typeof targetState.widgetData === 'object' ? targetState.widgetData : defaults.widgetData,
-          kazAiProjects: normalizeHubItems(targetState?.kazAiProjects, DEFAULT_KAZ_AI_PROJECTS),
+          kazAiProjects: normalizeHubItems(targetState?.kazAiProjects, DEFAULT_KAZ_AI_PROJECTS).map((item) => {
+            const matched = kazBuiltinDualLinks.find((cfg) => item.id === cfg.id || item.name === cfg.name);
+            if (matched) {
+              return {
+                ...item,
+                url: matched.url,
+                previewUrl: matched.previewUrl
+              };
+            }
+            return item;
+          }),
           globalAgents: normalizeHubItems(targetState?.globalAgents, DEFAULT_GLOBAL_AGENTS),
           llmEvals: normalizeHubItems(targetState?.llmEvals, DEFAULT_LLM_EVALS),
           gpuEvals: normalizeHubItems(targetState?.gpuEvals, DEFAULT_GPU_EVALS)
@@ -2230,7 +2277,6 @@
       function loadHubPreview(item, forceRefresh = false, forceEmbed = false) {
         const badgeEl = document.getElementById('hub-preview-badge');
         const titleEl = document.getElementById('hub-preview-title');
-        const urlEl = document.getElementById('hub-preview-url');
         const extLink = document.getElementById('btn-hub-external');
         const iframe = document.getElementById('hub-preview-iframe');
         const loader = document.getElementById('hub-iframe-loader');
@@ -2240,7 +2286,6 @@
         if (!item) {
           badgeEl?.classList.add('hidden');
           if (titleEl) titleEl.textContent = '请选择左侧条目进行预览';
-          if (urlEl) urlEl.textContent = '';
           if (extLink) extLink.href = '#';
           iframe?.classList.add('hidden');
           loader?.classList.add('hidden');
@@ -2249,23 +2294,26 @@
           return;
         }
 
+        // 支持预览链接与新标签页打开链接分别配置
+        const targetPreviewUrl = item.previewUrl || item.url;
+        const targetExternalUrl = item.url || item.previewUrl;
+
         if (badgeEl) {
           badgeEl.className = `px-2 py-0.5 rounded-md text-[11px] font-medium border shrink-0 ${getCategoryBadgeClass(item.category)}`;
           badgeEl.textContent = item.category;
           badgeEl.classList.remove('hidden');
         }
         if (titleEl) titleEl.textContent = item.name;
-        if (urlEl) urlEl.textContent = item.url;
-        if (extLink) extLink.href = item.url;
+        if (extLink) extLink.href = targetExternalUrl;
 
         emptyEl?.classList.add('hidden');
 
         // 针对设置 X-Frame-Options / CSP 限制嵌入的站点提供摘要与快捷直达卡片
-        if (isFrameRestrictedUrl(item.url) && !forceEmbed) {
+        if (isFrameRestrictedUrl(targetPreviewUrl) && !forceEmbed) {
           iframe?.classList.add('hidden');
           loader?.classList.add('hidden');
-          let host = item.url;
-          try { host = new URL(item.url).hostname; } catch (_) {}
+          let host = targetPreviewUrl;
+          try { host = new URL(targetPreviewUrl).hostname; } catch (_) {}
 
           if (blockedEl) {
             blockedEl.classList.remove('hidden');
@@ -2283,7 +2331,7 @@
                   </p>
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                  <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition-opacity">
+                  <a href="${escapeHtml(targetExternalUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition-opacity">
                     <span>前往官方页面</span>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                   </a>
@@ -2302,11 +2350,11 @@
               const w = Math.max(760, Math.round(window.screen.width * 0.56));
               const h = Math.max(640, Math.round(window.screen.height * 0.85));
               const left = Math.max(0, window.screen.width - w);
-              window.open(item.url, 'insight_hub_popup', `width=${w},height=${h},left=${left},top=40,noopener,noreferrer`);
+              window.open(targetExternalUrl, 'insight_hub_popup', `width=${w},height=${h},left=${left},top=40,noopener,noreferrer`);
             });
 
             blockedEl.querySelector('#btn-hub-copy-single-url')?.addEventListener('click', () => {
-              copyTextToClipboard(item.url).then(() => showToast('已复制链接'));
+              copyTextToClipboard(targetExternalUrl).then(() => showToast('已复制链接'));
             });
 
             blockedEl.querySelector('#btn-hub-force-embed')?.addEventListener('click', () => {
@@ -2321,10 +2369,10 @@
         iframe?.classList.remove('hidden');
 
         if (iframe) {
-          if (forceRefresh || iframe.src !== item.url) {
+          if (forceRefresh || iframe.src !== targetPreviewUrl) {
             iframe.src = 'about:blank';
             requestAnimationFrame(() => {
-              iframe.src = item.url;
+              iframe.src = targetPreviewUrl;
             });
           } else {
             loader?.classList.add('hidden');
@@ -2430,20 +2478,20 @@
               const isSelected = item.id === localState.selectedId;
               return `
                 <tr data-hub-row="${escapeHtml(item.id)}" class="group cursor-pointer transition-colors ${isSelected ? 'bg-indigo-50/75 dark:bg-indigo-500/15' : 'hover:bg-subtle-light/70 dark:hover:bg-subtle-dark/70'}">
-                  <td class="py-3 pl-4 pr-2 align-middle whitespace-nowrap">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${getCategoryBadgeClass(item.category)}">${escapeHtml(item.category)}</span>
+                  <td class="py-2.5 pl-3 pr-1.5 align-middle whitespace-nowrap">
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium border ${getCategoryBadgeClass(item.category)}">${escapeHtml(item.category)}</span>
                   </td>
-                  <td class="py-3 px-2 align-middle">
+                  <td class="py-2.5 px-1.5 align-middle min-w-0">
                     <div class="font-medium text-slate-800 dark:text-slate-100 leading-snug line-clamp-1">${escapeHtml(item.name)}</div>
                     ${item.desc ? `<div class="text-[11px] text-slate-400 dark:text-slate-500 leading-snug line-clamp-1 mt-0.5">${escapeHtml(item.desc)}</div>` : ''}
                   </td>
-                  <td class="py-3 pl-2 pr-4 align-middle text-right whitespace-nowrap">
-                    <div class="inline-flex items-center justify-end gap-1">
-                      <button type="button" data-hub-preview-btn="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg text-[11px] font-medium transition-colors ${isSelected ? 'bg-indigo-600 text-white' : 'bg-subtle-light dark:bg-subtle-dark text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/80'}">预览</button>
-                      <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" data-hub-ext-link class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors" title="在新标签页打开">
+                  <td class="py-2.5 pl-1.5 pr-3 align-middle text-right whitespace-nowrap">
+                    <div class="inline-flex items-center justify-end gap-0.5">
+                      <button type="button" data-hub-preview-btn="${escapeHtml(item.id)}" class="px-1.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${isSelected ? 'bg-indigo-600 text-white' : 'bg-subtle-light dark:bg-subtle-dark text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/80'}">预览</button>
+                      <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" data-hub-ext-link class="p-1 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors" title="在新标签页打开">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                       </a>
-                      <button type="button" data-hub-del-btn="${escapeHtml(item.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors" title="删除条目">
+                      <button type="button" data-hub-del-btn="${escapeHtml(item.id)}" class="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors" title="删除条目">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                       </button>
                     </div>
@@ -2537,22 +2585,26 @@
           <form id="form-add-hub-item" class="space-y-3.5 text-xs">
             <div>
               <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">${escapeHtml(cfg.col1Label)}</label>
-              <input name="category" list="hub-cat-datalist" type="text" required placeholder="选择已有标签或输入新分类" class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+              <input name="category" type="text" list="hub-cat-datalist" required placeholder="输入或选择${escapeHtml(cfg.col1Label)}" class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
               <datalist id="hub-cat-datalist">
                 ${existingCats.map((c) => `<option value="${escapeHtml(c)}"></option>`).join('')}
               </datalist>
             </div>
             <div>
               <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">${escapeHtml(cfg.col2Label)}</label>
-              <input name="name" type="text" required placeholder="输入名称" class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+              <input name="name" type="text" required placeholder="输入名称..." class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">简短说明（可选）</label>
-              <input name="desc" type="text" placeholder="补充核心定位、权威度或评测维度说明" class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">简介说明（可选）</label>
+              <input name="desc" type="text" placeholder="简要补充说明..." class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">网址链接 (URL)</label>
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">新标签页打开链接 (URL)</label>
               <input name="url" type="text" required placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">页内预览专用链接（可选，留空则同上）</label>
+              <input name="previewUrl" type="text" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
             </div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" data-close-modal class="px-3.5 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark text-slate-600 dark:text-slate-300 font-medium">取消</button>
@@ -2562,17 +2614,19 @@
         `, (root) => {
           root.querySelector('[data-close-modal]').addEventListener('click', () => Modal.close());
           const form = root.querySelector('#form-add-hub-item');
-          form.querySelector('input[name="category"]').focus();
+          form.querySelector('input[name="category"]')?.focus();
           form.addEventListener('submit', (e) => {
             e.preventDefault();
             const category = form.category.value.trim();
             const name = form.name.value.trim();
             const desc = form.desc.value.trim();
             let url = form.url.value.trim();
+            let previewUrl = form.previewUrl.value.trim();
             if (!category || !name || !url) return;
             if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+            if (previewUrl && !/^https?:\/\//i.test(previewUrl)) previewUrl = `https://${previewUrl}`;
 
-            const newItem = { id: uid('item'), category, name, desc, url };
+            const newItem = { id: uid('item'), category, name, desc, url, previewUrl };
             setCurrentHubItems([newItem, ...getCurrentHubItems()]);
 
             const localState = getCurrentHubLocalState();
@@ -2847,7 +2901,8 @@
           const localState = getCurrentHubLocalState();
           const current = getCurrentHubItems().find((x) => x.id === localState.selectedId);
           if (current) {
-            loadHubPreview(current, true, !isFrameRestrictedUrl(current.url));
+            const targetPreviewUrl = current.previewUrl || current.url;
+            loadHubPreview(current, true, !isFrameRestrictedUrl(targetPreviewUrl));
           }
         });
 
