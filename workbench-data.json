@@ -119,19 +119,14 @@
       ]
     },
     "inst-quick-notes": {
-      "activeTabId": "note-1",
       "tabs": [
-        {
-          "id": "note-1",
-          "title": "工作速记",
-          "content": ""
-        },
         {
           "id": "note-2",
           "title": "灵感备忘",
           "content": ""
         }
-      ]
+      ],
+      "activeTabId": "note-2"
     },
     "inst-world-clock": {
       "zones": [
