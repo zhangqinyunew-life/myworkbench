@@ -84,6 +84,11 @@
           "id": "ql-translate",
           "title": "Google 翻译",
           "url": "https://translate.google.com"
+        },
+        {
+          "id": "ql_mxgazvco_dbtw5",
+          "title": "商务测算",
+          "url": "https://sites.google.com/view/pricecalculate/full-page-embed"
         }
       ]
     },
