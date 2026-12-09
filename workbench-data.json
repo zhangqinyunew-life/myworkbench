@@ -1,0 +1,480 @@
+{
+  "theme": "light",
+  "searchEngine": "google",
+  "layout": [
+    {
+      "instanceId": "inst-quick-links",
+      "widgetId": "quick-links",
+      "colSpan": 8,
+      "enabled": true
+    },
+    {
+      "instanceId": "inst-focus-timer",
+      "widgetId": "focus-timer",
+      "colSpan": 4,
+      "enabled": true
+    },
+    {
+      "instanceId": "inst-todo-list",
+      "widgetId": "todo-list",
+      "colSpan": 6,
+      "enabled": true
+    },
+    {
+      "instanceId": "inst-quick-notes",
+      "widgetId": "quick-notes",
+      "colSpan": 6,
+      "enabled": true
+    },
+    {
+      "instanceId": "inst-world-clock",
+      "widgetId": "world-clock",
+      "colSpan": 4,
+      "enabled": false
+    }
+  ],
+  "widgetData": {
+    "inst-quick-links": {
+      "links": [
+        {
+          "id": "builtin-kaz-ai",
+          "title": "哈萨克斯坦行业/大项目洞察",
+          "url": "internal://kaz-ai",
+          "internalView": "kaz-ai"
+        },
+        {
+          "id": "builtin-global-agent",
+          "title": "全球AI Agent汇总",
+          "url": "internal://global-agent",
+          "internalView": "global-agent"
+        },
+        {
+          "id": "builtin-llm-eval",
+          "title": "全球大模型评测",
+          "url": "internal://llm-eval",
+          "internalView": "llm-eval"
+        },
+        {
+          "id": "builtin-gpu-eval",
+          "title": "全球算力卡评测",
+          "url": "internal://gpu-eval",
+          "internalView": "gpu-eval"
+        },
+        {
+          "id": "ql-github",
+          "title": "GitHub",
+          "url": "https://github.com"
+        },
+        {
+          "id": "ql-notion",
+          "title": "Notion",
+          "url": "https://www.notion.so"
+        },
+        {
+          "id": "ql-figma",
+          "title": "Figma",
+          "url": "https://www.figma.com"
+        },
+        {
+          "id": "ql-chatgpt",
+          "title": "ChatGPT",
+          "url": "https://chatgpt.com"
+        },
+        {
+          "id": "ql-translate",
+          "title": "Google 翻译",
+          "url": "https://translate.google.com"
+        }
+      ]
+    },
+    "inst-focus-timer": {
+      "durationMin": 25,
+      "sessions": 0
+    },
+    "inst-todo-list": {
+      "items": [
+        {
+          "id": "td-1",
+          "text": "查看哈萨克斯坦核心项目最新洞察报告",
+          "done": false,
+          "high": true
+        },
+        {
+          "id": "td-2",
+          "text": "整理本周客户沟通纪要与行动项",
+          "done": false,
+          "high": false
+        },
+        {
+          "id": "td-3",
+          "text": "同步项目排期与关键里程碑",
+          "done": true,
+          "high": false
+        }
+      ]
+    },
+    "inst-quick-notes": {
+      "activeTabId": "note-1",
+      "tabs": [
+        {
+          "id": "note-1",
+          "title": "工作速记",
+          "content": "· 关注哈萨克斯坦 ISP 与政府网络最新动态\n· 跟踪无线产品核心介质价格走势"
+        },
+        {
+          "id": "note-2",
+          "title": "灵感备忘",
+          "content": ""
+        }
+      ]
+    },
+    "inst-world-clock": {
+      "zones": [
+        {
+          "label": "阿斯塔纳",
+          "tz": "Asia/Almaty"
+        },
+        {
+          "label": "北京 / 上海",
+          "tz": "Asia/Shanghai"
+        },
+        {
+          "label": "伦敦",
+          "tz": "Europe/London"
+        },
+        {
+          "label": "纽约",
+          "tz": "America/New_York"
+        }
+      ]
+    }
+  },
+  "kazAiProjects": [
+    {
+      "id": "kaz-1",
+      "category": "ISP",
+      "name": "哈萨克斯坦普惠互联项目洞察",
+      "desc": "哈电信与 Transtelecom 普惠宽带覆盖与网络建设分析",
+      "url": "https://sites.google.com/view/kazakhtelecomtranstelecom/full-page-embed",
+      "previewUrl": "https://zhangqinyunew-life.github.io/myworkbench/rural.html"
+    },
+    {
+      "id": "kaz-2",
+      "category": "政府",
+      "name": "哈萨克斯坦政府网络洞察",
+      "desc": "国家政务骨干网架构与数字化基础设施深度洞察",
+      "url": "https://sites.google.com/view/govdeepinsight/full-page-embed",
+      "previewUrl": "https://zhangqinyunew-life.github.io/myworkbench/moi_mod_maidd_nitec_mof.html"
+    },
+    {
+      "id": "kaz-3",
+      "category": "政府",
+      "name": "哈萨克斯坦KNB+STS网络洞察",
+      "desc": "国家安全与技术服务体系专用网络需求及演进洞察",
+      "url": "https://sites.google.com/view/knbsts/full-page-embed",
+      "previewUrl": "https://zhangqinyunew-life.github.io/myworkbench/knb_sts.html"
+    },
+    {
+      "id": "kaz-4",
+      "category": "ISP",
+      "name": "哈电洞察",
+      "desc": "Kazakhtelecom 2026 战略规划与核心网络投资动向",
+      "url": "https://sites.google.com/view/kazakhtelecom2026/full-page-embed",
+      "previewUrl": "https://zhangqinyunew-life.github.io/myworkbench/kazakhtelecom.html"
+    },
+    {
+      "id": "kaz-5",
+      "category": "涨价",
+      "name": "无线产品相关介质涨价趋势",
+      "desc": "全球无线核心网与传输介质原材料供应链价格走势",
+      "url": "https://sites.google.com/view/global-wireless-core-media-pri/full-page-embed",
+      "previewUrl": "https://zhangqinyunew-life.github.io/myworkbench/global_wireless_core_media_price_surge_equipment_cost_trend_2025_2026.html"
+    }
+  ],
+  "globalAgents": [
+    {
+      "id": "ag-us-1",
+      "category": "美国",
+      "name": "ChatGPT / Operator & Deep Research (OpenAI)",
+      "desc": "支持深度联网研究、自动浏览网页执行任务与代码沙盒的全能 Agent",
+      "url": "https://chatgpt.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-us-2",
+      "category": "美国",
+      "name": "Claude / Computer Use & Artifacts (Anthropic)",
+      "desc": "具备强推理、桌面操作能力与实时前端/文档协同工作区的智能体",
+      "url": "https://claude.ai",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-us-3",
+      "category": "美国",
+      "name": "Gemini Deep Research (Google)",
+      "desc": "多步骤自主拆解研究课题、跨百余网页检索并生成结构化报告的 Agent",
+      "url": "https://gemini.google.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-us-4",
+      "category": "美国",
+      "name": "Perplexity AI (Comet / Deep Research)",
+      "desc": "实时多源引证搜索与自动化深度调研问答引擎",
+      "url": "https://www.perplexity.ai",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-us-5",
+      "category": "美国",
+      "name": "Microsoft Copilot (Copilot Studio / Web)",
+      "desc": "深度融合 Office 365 工作流与企业级自动化流程的网页智能助手",
+      "url": "https://copilot.microsoft.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-us-6",
+      "category": "美国",
+      "name": "Devin (Cognition AI)",
+      "desc": "端到端自主软件工程 Agent，可独立完成规划、编码、调试与部署",
+      "url": "https://devin.ai",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-us-7",
+      "category": "美国",
+      "name": "Genspark AI Workspace",
+      "desc": "集成 Super Agent、自动生成 Sparkpages 专题页与多任务并行执行的智能体平台",
+      "url": "https://www.genspark.ai",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-us-8",
+      "category": "美国",
+      "name": "v0 by Vercel",
+      "desc": "面向全栈 Web 应用的生成式 UI 与前端工程自动化构建 Agent",
+      "url": "https://v0.dev",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-cn-1",
+      "category": "中国",
+      "name": "Manus AI",
+      "desc": "通用自主执行型 AI Agent，可在云端虚拟机自主操作浏览器、终端与办公软件交付成果",
+      "url": "https://manus.im",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-cn-2",
+      "category": "中国",
+      "name": "扣子 Coze (字节跳动)",
+      "desc": "支持零代码/低代码编排多 Agent 工作流、插件生态与一键发布的一站式平台",
+      "url": "https://www.coze.cn",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-cn-3",
+      "category": "中国",
+      "name": "豆包 / 扣子空间 (字节跳动)",
+      "desc": "支持深度思考、任务规划、多模态创作与网页自动化协作的通用智能体",
+      "url": "https://www.doubao.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-cn-4",
+      "category": "中国",
+      "name": "Kimi 探索版 / 深度研究 (月之暗面)",
+      "desc": "支持长上下文文档精读与多轮自主检索推理的科研与办公 Agent",
+      "url": "https://kimi.moonshot.cn",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-cn-5",
+      "category": "中国",
+      "name": "DeepSeek 深度思考与联网推理",
+      "desc": "具备强逻辑推理链（R1/V3 系列）与实时联网检索分析能力的智能助手",
+      "url": "https://chat.deepseek.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-cn-6",
+      "category": "中国",
+      "name": "通义千问 / 百炼智能体 (阿里云)",
+      "desc": "支持深度研报撰写、代码解释器、PPT 生成及企业级 Agent 编排",
+      "url": "https://tongyi.aliyun.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-cn-7",
+      "category": "中国",
+      "name": "智谱清言 / AutoGLM (智谱 AI)",
+      "desc": "支持跨应用自主操作（AutoGLM）、沉思深度研究与学术分析的智能体",
+      "url": "https://chatglm.cn",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-cn-8",
+      "category": "中国",
+      "name": "腾讯元宝 / 元器",
+      "desc": "整合微信公众号生态检索、深度推理与多端智能体分发的 AI 助手",
+      "url": "https://yuanbao.tencent.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "ag-cn-9",
+      "category": "中国",
+      "name": "秘塔 AI 搜索 / 专题研究",
+      "desc": "无广告深度学术与行业研究 Agent，自动构建结构化大纲与引用溯源",
+      "url": "https://metaso.cn",
+      "previewUrl": ""
+    }
+  ],
+  "llmEvals": [
+    {
+      "id": "llm-1",
+      "category": "T1 · 全球公认",
+      "name": "LMSYS Chatbot Arena (LMArena)",
+      "desc": "排名 #1｜UC Berkeley SkyLab 发起，全球最权威的匿名人类盲测 Elo 综合排位榜（含代码、视觉、推理分榜）",
+      "url": "https://lmarena.ai",
+      "previewUrl": ""
+    },
+    {
+      "id": "llm-2",
+      "category": "T1 · 全球公认",
+      "name": "Artificial Analysis",
+      "desc": "排名 #2｜行业广泛引用的独立评测机构，综合对比模型智能指数、输出吞吐速度（Tokens/s）、首字延迟与 API 价格",
+      "url": "https://artificialanalysis.ai",
+      "previewUrl": ""
+    },
+    {
+      "id": "llm-3",
+      "category": "T1 · 全球公认",
+      "name": "Scale SEAL Leaderboards",
+      "desc": "排名 #3｜Scale AI 发布的抗污染私有数据集评测，涵盖复杂推理、编程、多语言与企业级安全红队测试",
+      "url": "https://scale.com/leaderboard",
+      "previewUrl": ""
+    },
+    {
+      "id": "llm-4",
+      "category": "T2 · 垂直权威",
+      "name": "SWE-bench Leaderboard",
+      "desc": "排名 #4｜普林斯顿大学团队推出，基于真实 GitHub Issue 修复能力的软件工程与代码 Agent 黄金标准榜单",
+      "url": "https://www.swebench.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "llm-5",
+      "category": "T2 · 垂直权威",
+      "name": "LiveBench",
+      "desc": "排名 #5｜每月动态更新全新题目以杜绝训练数据污染，覆盖数学、编码、推理、语言与指令遵循的客观榜单",
+      "url": "https://livebench.ai",
+      "previewUrl": ""
+    },
+    {
+      "id": "llm-6",
+      "category": "T2 · 垂直权威",
+      "name": "Stanford HELM (斯坦福基础模型中心)",
+      "desc": "排名 #6｜斯坦福大学 CRFM 推出的多维度透明化评估体系，全面衡量准确性、校准度、鲁棒性、公平性与效率",
+      "url": "https://crfm.stanford.edu/helm/",
+      "previewUrl": ""
+    },
+    {
+      "id": "llm-7",
+      "category": "T2 · 垂直权威",
+      "name": "Hugging Face Open LLM Leaderboard",
+      "desc": "排名 #7｜全球开源大模型生态核心基准，覆盖 MMLU-Pro、GPQA、MATH、IFEval 等标准化自动化评测",
+      "url": "https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard",
+      "previewUrl": ""
+    },
+    {
+      "id": "llm-8",
+      "category": "T3 · 中文与多模态",
+      "name": "OpenCompass 司南 (上海人工智能实验室)",
+      "desc": "排名 #8｜国内最具权威性的大模型评测体系，涵盖中英文通用能力、多模态理解与行业垂直基准",
+      "url": "https://rank.opencompass.org.cn",
+      "previewUrl": ""
+    },
+    {
+      "id": "llm-9",
+      "category": "T3 · 中文与多模态",
+      "name": "SuperCLUE 中文通用大模型基准",
+      "desc": "排名 #9｜专注中文语境下的多轮对话、逻辑推理、代码生成与国内主流大模型综合竞争力评估",
+      "url": "https://www.superclueai.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "llm-10",
+      "category": "T3 · 中文与多模态",
+      "name": "Epoch AI Benchmarking Hub",
+      "desc": "排名 #10｜知名 AI 趋势研究机构维护的前沿数学（FrontierMath）与科学推理高难度基准追踪中心",
+      "url": "https://epoch.ai/data/ai-benchmarking-dashboard",
+      "previewUrl": ""
+    }
+  ],
+  "gpuEvals": [
+    {
+      "id": "gpu-1",
+      "category": "T1 · 行业金标准",
+      "name": "MLPerf Training & Inference (MLCommons)",
+      "desc": "排名 #1｜全球公认最权威的 AI 算力基准联盟，覆盖 NVIDIA、AMD、Intel、Google TPU、华为昇腾等训练与推理实测",
+      "url": "https://mlcommons.org/benchmarks/",
+      "previewUrl": ""
+    },
+    {
+      "id": "gpu-2",
+      "category": "T1 · 行业金标准",
+      "name": "SemiAnalysis (AI Accelerator & Cluster Benchmarks)",
+      "desc": "排名 #2｜全球顶级半导体与 AI 算力研究机构，以 B200/GB200、MI300X/MI325X 集群实测吞吐与 TCO 深度报告著称",
+      "url": "https://semianalysis.com",
+      "previewUrl": ""
+    },
+    {
+      "id": "gpu-3",
+      "category": "T2 · 推理与系统级",
+      "name": "InferenceMAX / vLLM & TensorRT-LLM Benchmarks",
+      "desc": "排名 #3｜开源与厂商联合发布的端到端大模型推理吞吐（Tokens/s/GPU）与能效比实测对比基准",
+      "url": "https://www.databricks.com/blog",
+      "previewUrl": ""
+    },
+    {
+      "id": "gpu-4",
+      "category": "T2 · 推理与系统级",
+      "name": "Lambda Labs GPU Benchmarks",
+      "desc": "排名 #4｜主流云算力厂商发布的标准 PyTorch 训练吞吐量（H100 / H200 / B200 / MI300X / A100 / RTX 4090）横向对比",
+      "url": "https://lambdalabs.com/gpu-benchmarks",
+      "previewUrl": ""
+    },
+    {
+      "id": "gpu-5",
+      "category": "T2 · 推理与系统级",
+      "name": "Epoch AI Machine Learning Hardware Database",
+      "desc": "排名 #5｜系统收录全球超百款 AI 加速卡（FP8/FP16/INT8 算力、HBM 带宽、互联带宽与 TDP 能效参数）的权威数据库",
+      "url": "https://epoch.ai/data/machine-learning-hardware",
+      "previewUrl": ""
+    },
+    {
+      "id": "gpu-6",
+      "category": "T3 · 超算与硬件基准",
+      "name": "TOP500 & Green500 (HPC / AI 超算榜单)",
+      "desc": "排名 #6｜全球超算与异构算力集群权威榜单，衡量 HPL 双精度、HPL-MxP 混合精度 AI 算力及每瓦特能效比",
+      "url": "https://www.top500.org",
+      "previewUrl": ""
+    },
+    {
+      "id": "gpu-7",
+      "category": "T3 · 超算与硬件基准",
+      "name": "Geekbench AI / Compute Benchmark",
+      "desc": "排名 #7｜跨平台消费级与工作站端侧算力卡（NVIDIA、AMD、Apple Silicon、Qualcomm NPU）通用推理基准库",
+      "url": "https://browser.geekbench.com/ai-benchmarks",
+      "previewUrl": ""
+    },
+    {
+      "id": "gpu-8",
+      "category": "T3 · 超算与硬件基准",
+      "name": "Tom’s Hardware GPU Benchmarks Hierarchy",
+      "desc": "排名 #8｜老牌权威硬件评测媒体维护的消费级与专业图形/推理显卡（RTX 5090/4090/Pro 系列）天梯对比榜",
+      "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html",
+      "previewUrl": ""
+    }
+  ]
+}
