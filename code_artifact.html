@@ -120,6 +120,14 @@
           <span class="hidden sm:inline">模块管理</span>
         </button>
 
+        <button id="btn-open-sync" class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]" title="GitHub 云端多端同步">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0"></span>
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+          </svg>
+          <span id="sync-status-text" class="hidden sm:inline">云同步</span>
+        </button>
+
         <button id="btn-open-config" class="p-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors" title="配置导入 / 导出 (JSON)">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -354,7 +362,8 @@
       'use strict';
 
       const STORAGE_KEY = 'minimal_bento_workbench_v1';
-
+      // 云同步配置单独存放于本地浏览器，确保 Token 绝不会被写入云端 JSON
+      const SYNC_CONFIG_KEY = 'minimal_bento_github_sync_v1';
       const SEARCH_ENGINES = {
         google: {
           label: 'Google',
@@ -1365,84 +1374,88 @@
             const tabsHtml = tabs.map((tab) => {
               const isActive = tab.id === activeTab.id;
               return `
-                <div class="inline-flex items-center rounded-lg text-[11px] font-medium transition-colors ${isActive ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' : 'bg-subtle-light dark:bg-subtle-dark text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
-                  <button type="button" data-select-note="${escapeHtml(tab.id)}" class="px-2.5 py-1 truncate max-w-[110px]">${escapeHtml(tab.title)}</button>
-                  ${tabs.length > 1 ? `<button type="button" data-del-note="${escapeHtml(tab.id)}" class="pr-1.5 opacity-60 hover:opacity-100" title="删除标签">×</button>` : ''}
+                <div class="group/tab inline-flex items-center rounded-lg transition-colors ${isActive ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' : 'bg-subtle-light dark:bg-subtle-dark text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
+                  <button type="button" data-note-tab="${escapeHtml(tab.id)}" class="px-2.5 py-1 text-[11px] font-medium truncate max-w-[110px]">${escapeHtml(tab.title)}</button>
+                  ${tabs.length > 1 ? `<button type="button" data-del-note-tab="${escapeHtml(tab.id)}" class="pr-1.5 opacity-60 hover:opacity-100" title="删除标签"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>` : ''}
                 </div>
               `;
             }).join('');
 
             return {
               headerActions: `
-                <div class="flex items-center gap-2">
-                  <span data-note-status class="text-[11px] text-slate-400 dark:text-slate-500">已自动保存</span>
-                  <button type="button" data-add-note class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors">
-                    <span>+ 新建</span>
-                  </button>
-                </div>
+                <button type="button" data-add-note-tab class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>新标签</span>
+                </button>
               `,
               body: `
                 <div class="space-y-2.5">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    ${tabsHtml}
-                  </div>
-                  <textarea data-note-textarea rows="5" placeholder="在此记录临时想法、会议要点或草稿..." class="w-full p-3 rounded-xl text-xs leading-relaxed bg-subtle-light/60 dark:bg-subtle-dark/60 border border-transparent focus:border-slate-300 dark:focus:border-slate-700 focus:bg-surface-light dark:focus:bg-surface-dark focus:outline-none resize-none transition-all">${escapeHtml(activeTab.content)}</textarea>
+                  <div class="flex flex-wrap items-center gap-1.5">${tabsHtml}</div>
+                  <textarea data-note-editor rows="6" placeholder="在这里随手记录想法、会议纪要或临时信息（自动保存）..." class="w-full p-3 rounded-xl text-xs leading-relaxed bg-subtle-light/70 dark:bg-subtle-dark/70 border border-transparent focus:border-slate-300 dark:focus:border-slate-700 focus:bg-surface-light dark:focus:bg-surface-dark focus:outline-none resize-none transition-all">${escapeHtml(activeTab.content || '')}</textarea>
                 </div>
               `,
               init(cardEl) {
-                const textarea = cardEl.querySelector('[data-note-textarea]');
-                const statusEl = cardEl.querySelector('[data-note-status]');
+                const editor = cardEl.querySelector('[data-note-editor]');
                 let saveTimer = null;
 
-                textarea.addEventListener('input', () => {
-                  statusEl.textContent = '保存中...';
+                editor?.addEventListener('input', () => {
+                  const nextContent = editor.value;
+                  const nextTabs = tabs.map((t) => (t.id === activeTab.id ? { ...t, content: nextContent } : t));
+                  data.tabs = nextTabs;
                   if (saveTimer) clearTimeout(saveTimer);
                   saveTimer = setTimeout(() => {
-                    const nextTabs = tabs.map((t) => (t.id === activeTab.id ? { ...t, content: textarea.value } : t));
-                    state.widgetData[cardEl.dataset.instanceId] = {
-                      ...data,
-                      activeTabId: activeTab.id,
-                      tabs: nextTabs
-                    };
                     saveState();
-                    statusEl.textContent = '已自动保存';
-                  }, 260);
+                  }, 300);
                 });
 
-                cardEl.querySelectorAll('[data-select-note]').forEach((btn) => {
+                cardEl.querySelectorAll('[data-note-tab]').forEach((btn) => {
                   btn.addEventListener('click', () => {
-                    setData({
-                      ...data,
-                      activeTabId: btn.dataset.selectNote,
-                      tabs
-                    });
+                    setData({ ...data, activeTabId: btn.dataset.noteTab });
                   });
                 });
 
-                cardEl.querySelectorAll('[data-del-note]').forEach((btn) => {
+                cardEl.querySelectorAll('[data-del-note-tab]').forEach((btn) => {
                   btn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const id = btn.dataset.delNote;
-                    const nextTabs = tabs.filter((t) => t.id !== id);
+                    const id = btn.dataset.delNoteTab;
+                    const remaining = tabs.filter((t) => t.id !== id);
+                    if (remaining.length === 0) return;
                     setData({
-                      ...data,
-                      activeTabId: nextTabs[0]?.id || '',
-                      tabs: nextTabs
+                      tabs: remaining,
+                      activeTabId: activeTab.id === id ? remaining[0].id : activeTab.id
                     });
                   });
                 });
 
-                const addBtn = cardEl.querySelector('[data-add-note]');
-                if (addBtn) {
-                  addBtn.addEventListener('click', () => {
-                    const newTab = { id: uid('note'), title: `便签 ${tabs.length + 1}`, content: '' };
-                    setData({
-                      ...data,
-                      activeTabId: newTab.id,
-                      tabs: [...tabs, newTab]
+                cardEl.querySelector('[data-add-note-tab]')?.addEventListener('click', () => {
+                  Modal.open('新建便签页', `
+                    <form id="form-new-note" class="space-y-3.5 text-xs">
+                      <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">标签名称</label>
+                        <input name="title" type="text" required placeholder="例如：周报草稿 / 客户信息" class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+                      </div>
+                      <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" data-close-modal class="px-3.5 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark text-slate-600 dark:text-slate-300 font-medium">取消</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-medium">创建</button>
+                      </div>
+                    </form>
+                  `, (root) => {
+                    root.querySelector('[data-close-modal]').addEventListener('click', () => Modal.close());
+                    const form = root.querySelector('#form-new-note');
+                    form.querySelector('input[name="title"]')?.focus();
+                    form.addEventListener('submit', (e) => {
+                      e.preventDefault();
+                      const title = form.title.value.trim();
+                      if (!title) return;
+                      const nextId = uid('note');
+                      setData({
+                        tabs: [...tabs, { id: nextId, title, content: '' }],
+                        activeTabId: nextId
+                      });
+                      Modal.close();
                     });
                   });
-                }
+                });
 
                 return () => {
                   if (saveTimer) clearTimeout(saveTimer);
@@ -1455,52 +1468,60 @@
         'world-clock': {
           id: 'world-clock',
           name: '世界时钟',
-          description: '阿斯塔纳、北京、伦敦、纽约多时区对照',
+          description: '阿斯塔纳、北京、伦敦、纽约多时区实时对照',
           defaultColSpan: 4,
           defaultData() {
             return {
-              cities: [
-                { name: '阿斯塔纳', tz: 'Asia/Almaty' },
-                { name: '北京', tz: 'Asia/Shanghai' },
-                { name: '伦敦', tz: 'Europe/London' },
-                { name: '纽约', tz: 'America/New_York' }
+              zones: [
+                { label: '阿斯塔纳', tz: 'Asia/Almaty' },
+                { label: '北京 / 上海', tz: 'Asia/Shanghai' },
+                { label: '伦敦', tz: 'Europe/London' },
+                { label: '纽约', tz: 'America/New_York' }
               ]
             };
           },
           render({ data }) {
-            const cities = Array.isArray(data.cities) ? data.cities : [];
-            return {
-              headerActions: `<span class="text-[11px] font-mono text-slate-400 dark:text-slate-500">UTC 对照</span>`,
-              body: `
-                <div data-clock-list class="divide-y divide-slate-100 dark:divide-slate-800/70">
-                  ${cities.map((c, idx) => `
-                    <div class="flex items-center justify-between py-2 first:pt-0 last:pb-0">
-                      <span class="text-xs font-medium text-slate-700 dark:text-slate-200">${escapeHtml(c.name)}</span>
-                      <span data-city-time="${idx}" class="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">--:--</span>
-                    </div>
-                  `).join('')}
+            const zones = Array.isArray(data.zones) ? data.zones : [];
+            const rowsHtml = zones.map((z, idx) => `
+              <div class="flex items-center justify-between py-2 px-2.5 rounded-xl bg-subtle-light/60 dark:bg-subtle-dark/60">
+                <div class="min-w-0">
+                  <div class="text-xs font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(z.label)}</div>
+                  <div data-wc-date="${idx}" class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">--</div>
                 </div>
-              `,
+                <div data-wc-time="${idx}" class="text-sm font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-50">--:--</div>
+              </div>
+            `).join('');
+
+            return {
+              body: `<div class="space-y-2">${rowsHtml}</div>`,
               init(cardEl) {
-                const updateTimes = () => {
+                const tick = () => {
                   const now = new Date();
-                  cities.forEach((c, idx) => {
-                    const el = cardEl.querySelector(`[data-city-time="${idx}"]`);
-                    if (!el) return;
+                  zones.forEach((z, idx) => {
+                    const timeEl = cardEl.querySelector(`[data-wc-time="${idx}"]`);
+                    const dateEl = cardEl.querySelector(`[data-wc-date="${idx}"]`);
                     try {
-                      el.textContent = new Intl.DateTimeFormat('zh-CN', {
-                        timeZone: c.tz,
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: false
-                      }).format(now);
-                    } catch (_) {
-                      el.textContent = '--:--';
-                    }
+                      if (timeEl) {
+                        timeEl.textContent = new Intl.DateTimeFormat('zh-CN', {
+                          timeZone: z.tz,
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: false
+                        }).format(now);
+                      }
+                      if (dateEl) {
+                        dateEl.textContent = new Intl.DateTimeFormat('zh-CN', {
+                          timeZone: z.tz,
+                          month: '2-digit',
+                          day: '2-digit',
+                          weekday: 'short'
+                        }).format(now);
+                      }
+                    } catch (_) {}
                   });
                 };
-                updateTimes();
-                const timer = setInterval(updateTimes, 15000);
+                tick();
+                const timer = setInterval(tick, 15000);
                 return () => clearInterval(timer);
               }
             };
@@ -1510,15 +1531,13 @@
         'custom-list': {
           id: 'custom-list',
           name: '自定义清单',
-          description: '可无限新增的自定义卡片（支持复选框与外链）',
-          allowMultiple: true,
+          description: '支持复选框与外部链接的灵活自定义卡片',
           defaultColSpan: 4,
+          allowMultiple: true,
           defaultData() {
             return {
               customTitle: '自定义卡片',
-              items: [
-                { id: uid('ci'), text: '点击下方输入框新增条目或链接', url: '', done: false }
-              ]
+              items: []
             };
           },
           getDisplayTitle(data) {
@@ -1531,52 +1550,71 @@
               ? allItems.filter((it) => it.text.toLowerCase().includes(kw) || (it.url || '').toLowerCase().includes(kw))
               : allItems;
 
-            const rowsHtml = items.map((item) => `
+            const rowsHtml = items.map((it) => `
               <div class="group flex items-center gap-2 py-1.5 px-2 rounded-xl hover:bg-subtle-light/70 dark:hover:bg-subtle-dark/70 transition-colors">
-                <button type="button" data-toggle-ci="${escapeHtml(item.id)}" class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${item.done ? 'bg-indigo-500 border-indigo-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-400'}">
-                  ${item.done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                <button type="button" data-toggle-cl="${escapeHtml(it.id)}" class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${it.done ? 'bg-indigo-500 border-indigo-500 text-white' : 'border-slate-300 dark:border-slate-600'}">
+                  ${it.done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                 </button>
-                ${item.url
-                  ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-xs text-indigo-600 dark:text-indigo-400 hover:underline truncate ${item.done ? 'line-through opacity-60' : ''}">${escapeHtml(item.text)}</a>`
-                  : `<span class="flex-1 text-xs truncate ${item.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(item.text)}</span>`
-                }
-                <button type="button" data-del-ci="${escapeHtml(item.id)}" class="opacity-0 group-hover:opacity-100 p-1 rounded-md text-slate-400 hover:text-rose-500 transition-all" title="删除">
+                ${it.url
+                  ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-xs truncate hover:underline ${it.done ? 'line-through text-slate-400' : 'text-indigo-600 dark:text-indigo-400'}">${escapeHtml(it.text)}</a>`
+                  : `<span class="flex-1 text-xs truncate ${it.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(it.text)}</span>`}
+                <button type="button" data-del-cl="${escapeHtml(it.id)}" class="opacity-0 group-hover:opacity-100 p-1 rounded-md text-slate-400 hover:text-rose-500 transition-all">
                   <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
               </div>
             `).join('');
 
             return {
-              headerActions: '',
+              headerActions: `
+                <button type="button" data-add-cl class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>添加</span>
+                </button>
+              `,
               body: `
-                <div class="space-y-2.5">
-                  <form data-ci-form class="flex items-center gap-1.5">
-                    <input type="text" name="text" autocomplete="off" placeholder="内容名称..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl text-xs bg-subtle-light/80 dark:bg-subtle-dark/80 border border-transparent focus:border-slate-300 dark:focus:border-slate-700 focus:outline-none" />
-                    <input type="text" name="url" autocomplete="off" placeholder="可选链接" class="w-24 px-2.5 py-1.5 rounded-xl text-xs bg-subtle-light/80 dark:bg-subtle-dark/80 border border-transparent focus:border-slate-300 dark:focus:border-slate-700 focus:outline-none font-mono" />
-                    <button type="submit" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shrink-0">+</button>
-                  </form>
-                  <div class="space-y-0.5 max-h-48 overflow-y-auto">
-                    ${rowsHtml || '<div class="text-center py-5 text-xs text-slate-400 dark:text-slate-500">暂无条目</div>'}
-                  </div>
+                <div class="space-y-1 max-h-52 overflow-y-auto">
+                  ${rowsHtml || '<div class="text-center py-6 text-xs text-slate-400 dark:text-slate-500">点击右上角「添加」记录条目</div>'}
                 </div>
               `,
               init(cardEl) {
-                const form = cardEl.querySelector('[data-ci-form]');
-                form.addEventListener('submit', (e) => {
-                  e.preventDefault();
-                  const text = form.text.value.trim();
-                  let url = form.url.value.trim();
-                  if (!text) return;
-                  if (url && !/^https?:\/\//i.test(url)) url = `https://${url}`;
-                  setData({
-                    ...data,
-                    items: [...allItems, { id: uid('ci'), text, url, done: false }]
+                cardEl.querySelector('[data-add-cl]')?.addEventListener('click', () => {
+                  Modal.open(`添加条目 · ${data.customTitle || '自定义卡片'}`, `
+                    <form id="form-add-cl" class="space-y-3.5 text-xs">
+                      <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">内容</label>
+                        <input name="text" type="text" required placeholder="输入文字内容..." class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+                      </div>
+                      <div>
+                        <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">链接（可选）</label>
+                        <input name="url" type="text" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
+                      </div>
+                      <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" data-close-modal class="px-3.5 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark text-slate-600 dark:text-slate-300 font-medium">取消</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-medium">保存</button>
+                      </div>
+                    </form>
+                  `, (root) => {
+                    root.querySelector('[data-close-modal]').addEventListener('click', () => Modal.close());
+                    const form = root.querySelector('#form-add-cl');
+                    form.querySelector('input[name="text"]')?.focus();
+                    form.addEventListener('submit', (e) => {
+                      e.preventDefault();
+                      const text = form.text.value.trim();
+                      let url = form.url.value.trim();
+                      if (!text) return;
+                      if (url && !/^https?:\/\//i.test(url)) url = `https://${url}`;
+                      setData({
+                        ...data,
+                        items: [...allItems, { id: uid('cl'), text, url, done: false }]
+                      });
+                      Modal.close();
+                    });
                   });
                 });
 
-                cardEl.querySelectorAll('[data-toggle-ci]').forEach((btn) => {
+                cardEl.querySelectorAll('[data-toggle-cl]').forEach((btn) => {
                   btn.addEventListener('click', () => {
-                    const id = btn.dataset.toggleCi;
+                    const id = btn.dataset.toggleCl;
                     setData({
                       ...data,
                       items: allItems.map((it) => (it.id === id ? { ...it, done: !it.done } : it))
@@ -1584,9 +1622,9 @@
                   });
                 });
 
-                cardEl.querySelectorAll('[data-del-ci]').forEach((btn) => {
+                cardEl.querySelectorAll('[data-del-cl]').forEach((btn) => {
                   btn.addEventListener('click', () => {
-                    const id = btn.dataset.delCi;
+                    const id = btn.dataset.delCl;
                     setData({
                       ...data,
                       items: allItems.filter((it) => it.id !== id)
@@ -1599,25 +1637,25 @@
         }
       };
 
-      // 默认工作台状态
+      // ==================== 状态持久化与默认数据构建 ====================
       function getDefaultState() {
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         return {
           theme: prefersDark ? 'dark' : 'light',
           searchEngine: 'google',
           layout: [
-            { instanceId: 'inst-ql', widgetId: 'quick-links', colSpan: 8, enabled: true },
-            { instanceId: 'inst-ft', widgetId: 'focus-timer', colSpan: 4, enabled: true },
-            { instanceId: 'inst-td', widgetId: 'todo-list', colSpan: 6, enabled: true },
-            { instanceId: 'inst-qn', widgetId: 'quick-notes', colSpan: 6, enabled: true },
-            { instanceId: 'inst-wc', widgetId: 'world-clock', colSpan: 4, enabled: false }
+            { instanceId: 'inst-quick-links', widgetId: 'quick-links', colSpan: 8, enabled: true },
+            { instanceId: 'inst-focus-timer', widgetId: 'focus-timer', colSpan: 4, enabled: true },
+            { instanceId: 'inst-todo-list', widgetId: 'todo-list', colSpan: 6, enabled: true },
+            { instanceId: 'inst-quick-notes', widgetId: 'quick-notes', colSpan: 6, enabled: true },
+            { instanceId: 'inst-world-clock', widgetId: 'world-clock', colSpan: 4, enabled: false }
           ],
           widgetData: {
-            'inst-ql': WIDGET_REGISTRY['quick-links'].defaultData(),
-            'inst-ft': WIDGET_REGISTRY['focus-timer'].defaultData(),
-            'inst-td': WIDGET_REGISTRY['todo-list'].defaultData(),
-            'inst-qn': WIDGET_REGISTRY['quick-notes'].defaultData(),
-            'inst-wc': WIDGET_REGISTRY['world-clock'].defaultData()
+            'inst-quick-links': WIDGET_REGISTRY['quick-links'].defaultData(),
+            'inst-focus-timer': WIDGET_REGISTRY['focus-timer'].defaultData(),
+            'inst-todo-list': WIDGET_REGISTRY['todo-list'].defaultData(),
+            'inst-quick-notes': WIDGET_REGISTRY['quick-notes'].defaultData(),
+            'inst-world-clock': WIDGET_REGISTRY['world-clock'].defaultData()
           },
           kazAiProjects: DEFAULT_KAZ_AI_PROJECTS(),
           globalAgents: DEFAULT_GLOBAL_AGENTS(),
@@ -1626,123 +1664,474 @@
         };
       }
 
-      // 规范化分栏条目数据结构（兼容历史 industry/project 字段，支持独立的预览链接 previewUrl）
-      function normalizeHubItems(rawItems, fallbackFn) {
-        if (!Array.isArray(rawItems)) return fallbackFn();
-        return rawItems.map((item, idx) => ({
-          id: item?.id || uid(`hub_${idx}`),
-          category: String(item?.category ?? item?.industry ?? '未分类'),
-          name: String(item?.name ?? item?.project ?? ''),
-          desc: String(item?.desc ?? ''),
-          url: String(item?.url ?? ''),
-          previewUrl: String(item?.previewUrl ?? '')
-        }));
-      }
-
-      // 自动迁移与兜底：确保旧缓存与导入数据字段完整、类型安全
-      function ensureBuiltinExtensions(targetState) {
+      // 清洗并兼容历史本地缓存/导入数据，确保内置洞察模块与双链接配置自动同步
+      function ensureBuiltinExtensions(raw) {
         const defaults = getDefaultState();
-        const kazBuiltinDualLinks = [
-          {
-            id: 'kaz-1',
-            name: '哈萨克斯坦普惠互联项目洞察',
-            url: 'https://sites.google.com/view/kazakhtelecomtranstelecom/full-page-embed',
-            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/rural.html'
-          },
-          {
-            id: 'kaz-2',
-            name: '哈萨克斯坦政府网络洞察',
-            url: 'https://sites.google.com/view/govdeepinsight/full-page-embed',
-            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/moi_mod_maidd_nitec_mof.html'
-          },
-          {
-            id: 'kaz-3',
-            name: '哈萨克斯坦KNB+STS网络洞察',
-            url: 'https://sites.google.com/view/knbsts/full-page-embed',
-            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/knb_sts.html'
-          },
-          {
-            id: 'kaz-4',
-            name: '哈电洞察',
-            url: 'https://sites.google.com/view/kazakhtelecom2026/full-page-embed',
-            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/kazakhtelecom.html'
-          },
-          {
-            id: 'kaz-5',
-            name: '无线产品相关介质涨价趋势',
-            url: 'https://sites.google.com/view/global-wireless-core-media-pri/full-page-embed',
-            previewUrl: 'https://zhangqinyunew-life.github.io/myworkbench/global_wireless_core_media_price_surge_equipment_cost_trend_2025_2026.html'
+        const next = (raw && typeof raw === 'object') ? { ...defaults, ...raw } : defaults;
+
+        next.theme = next.theme === 'dark' ? 'dark' : 'light';
+        next.searchEngine = SEARCH_ENGINES[next.searchEngine] ? next.searchEngine : 'google';
+        next.layout = Array.isArray(next.layout) ? next.layout : defaults.layout;
+        next.widgetData = (next.widgetData && typeof next.widgetData === 'object') ? next.widgetData : {};
+
+        // 确保内置非多例模块均存在于 layout
+        defaults.layout.forEach((defInst) => {
+          if (!next.layout.some((i) => i.widgetId === defInst.widgetId)) {
+            next.layout.push({ ...defInst });
           }
-        ];
+          if (!next.widgetData[defInst.instanceId] && WIDGET_REGISTRY[defInst.widgetId]) {
+            next.widgetData[defInst.instanceId] = WIDGET_REGISTRY[defInst.widgetId].defaultData();
+          }
+        });
 
-        const safeState = {
-          theme: targetState?.theme === 'dark' ? 'dark' : 'light',
-          searchEngine: SEARCH_ENGINES[targetState?.searchEngine] ? targetState.searchEngine : 'google',
-          layout: Array.isArray(targetState?.layout) ? targetState.layout : defaults.layout,
-          widgetData: targetState?.widgetData && typeof targetState.widgetData === 'object' ? targetState.widgetData : defaults.widgetData,
-          kazAiProjects: normalizeHubItems(targetState?.kazAiProjects, DEFAULT_KAZ_AI_PROJECTS).map((item) => {
-            const matched = kazBuiltinDualLinks.find((cfg) => item.id === cfg.id || item.name === cfg.name);
-            if (matched) {
-              return {
-                ...item,
-                url: matched.url,
-                previewUrl: matched.previewUrl
-              };
-            }
-            return item;
-          }),
-          globalAgents: normalizeHubItems(targetState?.globalAgents, DEFAULT_GLOBAL_AGENTS),
-          llmEvals: normalizeHubItems(targetState?.llmEvals, DEFAULT_LLM_EVALS),
-          gpuEvals: normalizeHubItems(targetState?.gpuEvals, DEFAULT_GPU_EVALS)
-        };
-
-        const qlInst = safeState.layout.find((i) => i && i.widgetId === 'quick-links');
+        // 确保快速入口中始终置顶 4 个内置洞察工作区，并同步最新标题
+        const qlInst = next.layout.find((i) => i.widgetId === 'quick-links');
         if (qlInst) {
-          if (!safeState.widgetData[qlInst.instanceId] || typeof safeState.widgetData[qlInst.instanceId] !== 'object') {
-            safeState.widgetData[qlInst.instanceId] = WIDGET_REGISTRY['quick-links'].defaultData();
-          }
-          const existingLinks = Array.isArray(safeState.widgetData[qlInst.instanceId].links)
-            ? safeState.widgetData[qlInst.instanceId].links
-            : [];
-
-          const builtinViews = new Set(BUILTIN_INSIGHT_HUBS.map((h) => h.internalView));
+          const qlData = next.widgetData[qlInst.instanceId] || WIDGET_REGISTRY['quick-links'].defaultData();
+          const existingLinks = Array.isArray(qlData.links) ? qlData.links : [];
           const builtinIds = new Set(BUILTIN_INSIGHT_HUBS.map((h) => h.id));
-
-          // 保留用户自定义的外部链接，按最新顺序置顶四个内置工作区入口
-          const userLinks = existingLinks.filter(
-            (l) => l && !builtinIds.has(l.id) && !builtinViews.has(l.internalView)
-          );
-
-          const pinnedLinks = BUILTIN_INSIGHT_HUBS.map((h) => ({
+          const builtinViews = new Set(BUILTIN_INSIGHT_HUBS.map((h) => h.internalView));
+          const userLinks = existingLinks.filter((l) => l && !builtinIds.has(l.id) && !builtinViews.has(l.internalView));
+          const pinnedHubLinks = BUILTIN_INSIGHT_HUBS.map((h) => ({
             id: h.id,
             title: h.title,
             url: h.url,
             internalView: h.internalView
           }));
-
-          safeState.widgetData[qlInst.instanceId].links = [...pinnedLinks, ...userLinks];
+          next.widgetData[qlInst.instanceId] = {
+            ...qlData,
+            links: [...pinnedHubLinks, ...userLinks]
+          };
         }
-        return safeState;
+
+        // 兼容旧版字段（industry -> category）并同步哈萨克斯坦默认条目的双链接配置
+        const defaultKazMap = new Map(DEFAULT_KAZ_AI_PROJECTS().map((p) => [p.id, p]));
+        const normalizeItems = (arr, fallbackFn) => {
+          if (!Array.isArray(arr) || arr.length === 0) return fallbackFn();
+          return arr.map((it) => ({
+            id: it.id || uid('item'),
+            category: it.category || it.industry || '未分类',
+            name: it.name || '未命名',
+            desc: it.desc || '',
+            url: it.url || '',
+            previewUrl: it.previewUrl || ''
+          }));
+        };
+
+        next.kazAiProjects = normalizeItems(next.kazAiProjects, DEFAULT_KAZ_AI_PROJECTS).map((item) => {
+          const defMatch = defaultKazMap.get(item.id)
+            || DEFAULT_KAZ_AI_PROJECTS().find((d) => d.name === item.name);
+          if (defMatch) {
+            return {
+              ...item,
+              url: defMatch.url,
+              previewUrl: defMatch.previewUrl
+            };
+          }
+          return item;
+        });
+
+        next.globalAgents = normalizeItems(next.globalAgents, DEFAULT_GLOBAL_AGENTS);
+        next.llmEvals = normalizeItems(next.llmEvals, DEFAULT_LLM_EVALS);
+        next.gpuEvals = normalizeItems(next.gpuEvals, DEFAULT_GPU_EVALS);
+
+        return next;
       }
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return ensureBuiltinExtensions(getDefaultState());
-          const parsed = JSON.parse(raw);
-          return ensureBuiltinExtensions(parsed);
+          return ensureBuiltinExtensions(JSON.parse(raw));
         } catch (err) {
-          console.warn('读取本地缓存异常，已回退至默认配置:', err);
+          console.warn('读取本地缓存失败，使用默认配置:', err);
           return ensureBuiltinExtensions(getDefaultState());
         }
       }
 
-      function saveState() {
+      function saveState(options = {}) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
           console.warn('保存本地缓存失败:', err);
         }
+        if (!options.skipCloudPush) {
+          scheduleCloudPush();
+        }
+      }
+
+      // ==================== GitHub 云端多端自动同步引擎 ====================
+      const syncRuntime = {
+        status: 'unconfigured', // unconfigured | idle | syncing | synced | error
+        lastSyncAt: null,
+        lastError: '',
+        remoteSha: null,
+        debounceTimer: null,
+        inFlight: false
+      };
+
+      function getDefaultSyncConfig() {
+        return {
+          owner: 'zhangqinyunew-life',
+          repo: 'myworkbench',
+          branch: 'main',
+          path: 'workbench-data.json',
+          token: '',
+          autoSync: true
+        };
+      }
+
+      function loadSyncConfig() {
+        const defaults = getDefaultSyncConfig();
+        try {
+          const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          return {
+            owner: String(parsed?.owner || defaults.owner).trim(),
+            repo: String(parsed?.repo || defaults.repo).trim(),
+            branch: String(parsed?.branch || defaults.branch).trim(),
+            path: String(parsed?.path || defaults.path).trim().replace(/^\/+/, ''),
+            token: String(parsed?.token || '').trim(),
+            autoSync: parsed?.autoSync !== false
+          };
+        } catch (_) {
+          return defaults;
+        }
+      }
+
+      function saveSyncConfig(cfg) {
+        try {
+          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
+        } catch (err) {
+          console.warn('保存云同步配置失败:', err);
+        }
+      }
+
+      function isSyncConfigured(cfg) {
+        return Boolean(cfg && cfg.owner && cfg.repo && cfg.branch && cfg.path && cfg.token);
+      }
+
+      // UTF-8 安全的 Base64 编解码（兼容中文与大体积 JSON）
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function base64ToUtf8(b64) {
+        const cleaned = String(b64 || '').replace(/\s+/g, '');
+        const binary = atob(cleaned);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
+      function updateSyncIndicator() {
+        const dot = document.getElementById('sync-status-dot');
+        const text = document.getElementById('sync-status-text');
+        const btn = document.getElementById('btn-open-sync');
+        if (!dot || !text || !btn) return;
+
+        const cfg = loadSyncConfig();
+        if (!isSyncConfigured(cfg)) {
+          syncRuntime.status = 'unconfigured';
+        }
+
+        const styles = {
+          unconfigured: { dot: 'bg-slate-300 dark:bg-slate-600', label: '云同步', tip: '点击配置 GitHub 多端云同步' },
+          idle: { dot: 'bg-sky-500', label: '已连接', tip: '已配置 GitHub 云同步' },
+          syncing: { dot: 'bg-amber-500 animate-pulse', label: '同步中...', tip: '正在与 GitHub 同步数据...' },
+          synced: { dot: 'bg-emerald-500', label: '已同步', tip: syncRuntime.lastSyncAt ? `上次同步：${syncRuntime.lastSyncAt}` : '已与 GitHub 同步' },
+          error: { dot: 'bg-rose-500', label: '同步异常', tip: syncRuntime.lastError || '同步失败，点击查看详情' }
+        };
+
+        const cur = styles[syncRuntime.status] || styles.unconfigured;
+        dot.className = `w-2 h-2 rounded-full shrink-0 ${cur.dot}`;
+        text.textContent = cur.label;
+        btn.title = cur.tip;
+      }
+
+      function buildGitHubContentsUrl(cfg, withCacheBust = false) {
+        const encodedPath = cfg.path.split('/').map(encodeURIComponent).join('/');
+        const base = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+        if (withCacheBust) {
+          return `${base}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+        }
+        return base;
+      }
+
+      async function fetchRemoteFileMeta(cfg) {
+        const res = await fetch(buildGitHubContentsUrl(cfg, true), {
+          method: 'GET',
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${cfg.token}`,
+            'X-GitHub-Api-Version': '2022-11-28'
+          }
+        });
+        if (res.status === 404) return { exists: false, sha: null, content: null };
+        if (!res.ok) {
+          let errMsg = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson?.message) errMsg = errJson.message;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+        const json = await res.json();
+        return { exists: true, sha: json.sha, content: json.content || '' };
+      }
+
+      // 从 GitHub 拉取云端数据
+      async function pullFromGitHub(options = {}) {
+        const { silent = false, initIfMissing = false } = options;
+        const cfg = loadSyncConfig();
+        if (!isSyncConfigured(cfg)) {
+          if (!silent) showToast('请先配置 GitHub 仓库与 Token');
+          return false;
+        }
+        if (syncRuntime.inFlight) return false;
+
+        syncRuntime.inFlight = true;
+        syncRuntime.status = 'syncing';
+        syncRuntime.lastError = '';
+        updateSyncIndicator();
+
+        try {
+          const remote = await fetchRemoteFileMeta(cfg);
+          if (!remote.exists) {
+            syncRuntime.remoteSha = null;
+            syncRuntime.inFlight = false;
+            if (initIfMissing) {
+              return await pushToGitHub({ silent });
+            }
+            syncRuntime.status = 'idle';
+            updateSyncIndicator();
+            if (!silent) showToast('云端暂无备份文件，请先点击「立即推送云端」初始化');
+            return false;
+          }
+
+          syncRuntime.remoteSha = remote.sha;
+          const decoded = base64ToUtf8(remote.content);
+          const parsed = JSON.parse(decoded);
+
+          state = ensureBuiltinExtensions(parsed);
+          saveState({ skipCloudPush: true });
+          applyTheme();
+          syncSearchEngineUI();
+          renderWorkbench();
+          if (currentView !== 'home') {
+            renderInsightHubWorkspace(false);
+          }
+
+          syncRuntime.status = 'synced';
+          syncRuntime.lastSyncAt = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+          syncRuntime.inFlight = false;
+          updateSyncIndicator();
+          if (!silent) showToast('已从 GitHub 同步最新数据');
+          return true;
+        } catch (err) {
+          syncRuntime.status = 'error';
+          syncRuntime.lastError = err?.message || '拉取失败';
+          syncRuntime.inFlight = false;
+          updateSyncIndicator();
+          if (!silent) showToast(`拉取失败：${syncRuntime.lastError}`);
+          return false;
+        }
+      }
+
+      // 推送当前本地数据到 GitHub
+      async function pushToGitHub(options = {}) {
+        const { silent = false } = options;
+        const cfg = loadSyncConfig();
+        if (!isSyncConfigured(cfg)) {
+          if (!silent) showToast('请先配置 GitHub 仓库与 Token');
+          return false;
+        }
+        if (syncRuntime.inFlight) return false;
+
+        syncRuntime.inFlight = true;
+        syncRuntime.status = 'syncing';
+        syncRuntime.lastError = '';
+        updateSyncIndicator();
+
+        try {
+          // 推送前先获取最新 sha，避免跨设备修改产生 409 冲突
+          const remote = await fetchRemoteFileMeta(cfg);
+          const payload = {
+            message: `sync workbench data (${new Date().toISOString()})`,
+            content: utf8ToBase64(JSON.stringify(state, null, 2)),
+            branch: cfg.branch
+          };
+          if (remote.exists && remote.sha) {
+            payload.sha = remote.sha;
+          }
+
+          const res = await fetch(buildGitHubContentsUrl(cfg, false), {
+            method: 'PUT',
+            headers: {
+              Accept: 'application/vnd.github+json',
+              Authorization: `Bearer ${cfg.token}`,
+              'Content-Type': 'application/json',
+              'X-GitHub-Api-Version': '2022-11-28'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson?.message) errMsg = errJson.message;
+            } catch (_) {}
+            throw new Error(errMsg);
+          }
+
+          const resJson = await res.json();
+          syncRuntime.remoteSha = resJson?.content?.sha || null;
+          syncRuntime.status = 'synced';
+          syncRuntime.lastSyncAt = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+          syncRuntime.inFlight = false;
+          updateSyncIndicator();
+          if (!silent) showToast('已成功同步至 GitHub 云端');
+          return true;
+        } catch (err) {
+          syncRuntime.status = 'error';
+          syncRuntime.lastError = err?.message || '推送失败';
+          syncRuntime.inFlight = false;
+          updateSyncIndicator();
+          if (!silent) showToast(`推送失败：${syncRuntime.lastError}`);
+          return false;
+        }
+      }
+
+      // 防抖自动推送：本地任意修改后 1.8 秒自动同步至云端
+      function scheduleCloudPush() {
+        const cfg = loadSyncConfig();
+        if (!isSyncConfigured(cfg) || !cfg.autoSync) return;
+        if (syncRuntime.debounceTimer) clearTimeout(syncRuntime.debounceTimer);
+        syncRuntime.debounceTimer = setTimeout(() => {
+          pushToGitHub({ silent: true });
+        }, 1800);
+      }
+
+      // GitHub 云端同步配置弹窗
+      function openSyncModal() {
+        const cfg = loadSyncConfig();
+        const statusHint = syncRuntime.status === 'error'
+          ? `<div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/25 text-rose-600 dark:text-rose-300 text-[11px]">最近错误：${escapeHtml(syncRuntime.lastError)}</div>`
+          : (syncRuntime.lastSyncAt
+            ? `<div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px]">云同步已就绪 · 最近同步时间：${escapeHtml(syncRuntime.lastSyncAt)}</div>`
+            : '');
+
+        Modal.open('GitHub 多端云端同步', `
+          <form id="form-github-sync" class="space-y-3.5 text-xs">
+            <p class="text-slate-500 dark:text-slate-400 leading-relaxed">
+              将数据存放在你的 GitHub 仓库 JSON 文件中，换电脑打开工作台只需填一次 Token，即可自动同步所有快捷入口、待办、便签与洞察条目。
+            </p>
+            ${statusHint}
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">GitHub 用户名</label>
+                <input name="owner" type="text" required value="${escapeHtml(cfg.owner)}" placeholder="例如：zhangqinyunew-life" class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
+              </div>
+              <div>
+                <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">仓库名称</label>
+                <input name="repo" type="text" required value="${escapeHtml(cfg.repo)}" placeholder="例如：myworkbench" class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">分支</label>
+                <input name="branch" type="text" required value="${escapeHtml(cfg.branch)}" placeholder="main" class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
+              </div>
+              <div>
+                <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">云端数据文件名</label>
+                <input name="path" type="text" required value="${escapeHtml(cfg.path)}" placeholder="workbench-data.json" class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-medium text-slate-700 dark:text-slate-300">GitHub Personal Access Token</label>
+                <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline">去生成 Token ↗</a>
+              </div>
+              <input name="token" type="password" autocomplete="off" value="${escapeHtml(cfg.token)}" placeholder="粘贴 github_pat_... 或 ghp_..." class="w-full px-3 py-2 rounded-xl bg-subtle-light dark:bg-subtle-dark border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
+              <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 leading-relaxed">
+                生成时选择 <strong>Fine-grained tokens</strong> → 仅勾选目标仓库 → Repository permissions 中将 <strong>Contents</strong> 设为 <strong>Read and write</strong>。Token 仅存于当前浏览器本地，绝不会上传至 GitHub。
+              </p>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer select-none pt-0.5">
+              <input name="autoSync" type="checkbox" ${cfg.autoSync ? 'checked' : ''} class="w-3.5 h-3.5 rounded accent-indigo-600" />
+              <span class="text-slate-700 dark:text-slate-300">开启自动同步（打开网页自动拉取，修改后自动上传）</span>
+            </label>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-sync-pull" class="px-2.5 py-1.5 rounded-xl bg-subtle-light dark:bg-subtle-dark text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-200/70 dark:hover:bg-slate-700/70">拉取云端</button>
+                <button type="button" id="btn-sync-push" class="px-2.5 py-1.5 rounded-xl bg-subtle-light dark:bg-subtle-dark text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-200/70 dark:hover:bg-slate-700/70">推送云端</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${cfg.token ? '<button type="button" id="btn-sync-clear" class="px-2.5 py-1.5 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 font-medium">解绑</button>' : ''}
+                <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-medium">保存并同步</button>
+              </div>
+            </div>
+          </form>
+        `, (root) => {
+          const form = root.querySelector('#form-github-sync');
+          const readFormCfg = () => ({
+            owner: form.owner.value.trim(),
+            repo: form.repo.value.trim(),
+            branch: form.branch.value.trim() || 'main',
+            path: form.path.value.trim().replace(/^\/+/, '') || 'workbench-data.json',
+            token: form.token.value.trim(),
+            autoSync: form.autoSync.checked
+          });
+
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nextCfg = readFormCfg();
+            saveSyncConfig(nextCfg);
+            updateSyncIndicator();
+            if (!isSyncConfigured(nextCfg)) {
+              showToast('已保存配置，请填入 Token 以启用云同步');
+              return;
+            }
+            Modal.close();
+            // 首次绑定优先尝试拉取云端已有配置，若云端尚无文件则自动推送本地配置初始化
+            await pullFromGitHub({ silent: false, initIfMissing: true });
+          });
+
+          root.querySelector('#btn-sync-pull')?.addEventListener('click', async () => {
+            saveSyncConfig(readFormCfg());
+            const ok = await pullFromGitHub({ silent: false, initIfMissing: false });
+            if (ok) Modal.close();
+          });
+
+          root.querySelector('#btn-sync-push')?.addEventListener('click', async () => {
+            saveSyncConfig(readFormCfg());
+            const ok = await pushToGitHub({ silent: false });
+            if (ok) Modal.close();
+          });
+
+          root.querySelector('#btn-sync-clear')?.addEventListener('click', () => {
+            localStorage.removeItem(SYNC_CONFIG_KEY);
+            syncRuntime.status = 'unconfigured';
+            syncRuntime.lastSyncAt = null;
+            syncRuntime.lastError = '';
+            syncRuntime.remoteSha = null;
+            updateSyncIndicator();
+            Modal.close();
+            showToast('已解除本地云同步绑定');
+          });
+        });
       }
 
       let state = null;
@@ -2851,7 +3240,7 @@
         document.getElementById('btn-empty-add')?.addEventListener('click', openModulesDrawer);
         document.getElementById('btn-close-modules')?.addEventListener('click', closeModulesDrawer);
         drawerOverlay?.addEventListener('click', closeModulesDrawer);
-
+        document.getElementById('btn-open-sync')?.addEventListener('click', openSyncModal);
         document.getElementById('btn-open-config')?.addEventListener('click', openConfigModal);
         document.getElementById('modal-close-btn')?.addEventListener('click', () => Modal.close());
         Modal.overlay?.addEventListener('click', (e) => {
@@ -2946,6 +3335,11 @@
           syncSearchEngineUI();
           renderWorkbench();
           initEvents();
+          updateSyncIndicator();
+          const syncCfg = loadSyncConfig();
+          if (isSyncConfigured(syncCfg) && syncCfg.autoSync) {
+            pullFromGitHub({ silent: true, initIfMissing: true });
+          }
         } catch (err) {
           console.error('工作台初始化异常:', err);
           state = ensureBuiltinExtensions(getDefaultState());
