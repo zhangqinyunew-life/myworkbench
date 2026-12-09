@@ -31,6 +31,12 @@
       "widgetId": "world-clock",
       "colSpan": 4,
       "enabled": false
+    },
+    {
+      "instanceId": "inst-custom_mxgb3dkm_gdptx",
+      "widgetId": "custom-list",
+      "colSpan": 4,
+      "enabled": true
     }
   ],
   "widgetData": {
@@ -147,6 +153,10 @@
           "tz": "America/New_York"
         }
       ]
+    },
+    "inst-custom_mxgb3dkm_gdptx": {
+      "customTitle": "同步token ID",
+      "items": []
     }
   },
   "kazAiProjects": [
