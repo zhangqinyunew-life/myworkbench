@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>价格与毛利测算工具</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 SheetJS 用于一键导出 Excel (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- 引入 Inter 字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: #f5f7fa;
+        }
+        /* 隐藏数字输入框默认上下箭头，保持界面简洁 */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* 等宽数字对齐 */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* 折叠面板箭头过渡 */
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] .chevron-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 顶部轻提示容器 (替代 alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 顶部简洁标题栏 -->
+    <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-base sm:text-lg font-semibold text-slate-900 tracking-tight">价格与毛利测算工具</h1>
+            </div>
+            <div class="text-xs text-slate-500 hidden sm:flex items-center gap-1.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
+                <span>蓝色边框单元格支持直接录入，自动实时联动</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体内容：左侧参数区 + 右侧表格与公式说明 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+            <!-- 左侧：参数配置面板 (10项参数 + 恢复默认值按钮) -->
+            <aside class="w-full lg:w-[320px] shrink-0 bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <h2 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                        </svg>
+                        基础参数配置
+                    </h2>
+                    <span class="text-xs text-slate-400">共 9 项</span>
+                </div>
+
+                <!-- 参数表单区 -->
+                <div class="p-5 space-y-5">
+                    <!-- 成本与返点 -->
+                    <div>
+                        <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2.5">基础成本与返点</div>
+                        <div class="space-y-3">
+                            <div>
+                                <label for="param-rebate" class="block text-xs font-medium text-slate-600 mb-1">返点</label>
+                                <div class="relative">
+                                    <input type="number" step="0.01" id="param-rebate" value="7.53"
+                                        class="param-input w-full rounded-lg border border-slate-200 bg-slate-50/50 pl-3 pr-8 py-2 text-sm text-slate-900 tabular-nums focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">%</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="param-psp" class="block text-xs font-medium text-slate-600 mb-1">产品PSP</label>
+                                    <input type="number" step="0.01" id="param-psp" value="0"
+                                        class="param-input w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 tabular-nums focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                </div>
+                                <div>
+                                    <label for="param-service-cost" class="block text-xs font-medium text-slate-600 mb-1">服务成本价</label>
+                                    <input type="number" step="0.01" id="param-service-cost" value="0"
+                                        class="param-input w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 tabular-nums focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 分摊费用 -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">分摊费用</span>
+                            <span id="alloc-total-badge" class="text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full tabular-nums">分摊费用合计: 21.78%</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="col-span-2">
+                                <label for="param-alloc-hq" class="block text-xs font-medium text-slate-600 mb-1">机关分摊费用</label>
+                                <div class="relative">
+                                    <input type="number" step="0.01" id="param-alloc-hq" value="0.66"
+                                        class="param-input w-full rounded-lg border border-slate-200 bg-slate-50/50 pl-3 pr-7 py-2 text-sm text-slate-900 tabular-nums focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="param-alloc-rep" class="block text-xs font-medium text-slate-600 mb-1">代表处分摊费用</label>
+                                <div class="relative">
+                                    <input type="number" step="0.01" id="param-alloc-rep" value="18.06"
+                                        class="param-input w-full rounded-lg border border-slate-200 bg-slate-50/50 pl-3 pr-7 py-2 text-sm text-slate-900 tabular-nums focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="param-alloc-area" class="block text-xs font-medium text-slate-600 mb-1">地区部分摊费用</label>
+                                <div class="relative">
+                                    <input type="number" step="0.01" id="param-alloc-area" value="3.06"
+                                        class="param-input w-full rounded-lg border border-slate-200 bg-slate-50/50 pl-3 pr-7 py-2 text-sm text-slate-900 tabular-nums focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 渠道系数 -->
+                    <div>
+                        <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2.5">渠道系数</div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="col-span-2">
+                                <label for="param-ddp" class="block text-xs font-medium text-slate-600 mb-1">DDP系数</label>
+                                <input type="number" step="0.01" id="param-ddp" value="1.35"
+                                    class="param-input w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 tabular-nums focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                            </div>
+                            <div>
+                                <label for="param-tier2" class="block text-xs font-medium text-slate-600 mb-1">tier2系数</label>
+                                <input type="number" step="0.01" id="param-tier2" value="1"
+                                    class="param-input w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 tabular-nums focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                            </div>
+                            <div>
+                                <label for="param-tier3" class="block text-xs font-medium text-slate-600 mb-1">tier3系数</label>
+                                <input type="number" step="0.01" id="param-tier3" value="1"
+                                    class="param-input w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 tabular-nums focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 恢复默认值按钮 -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <button id="btn-reset" type="button"
+                            class="w-full py-2.5 px-4 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-sm font-medium flex items-center justify-center gap-2 transition cursor-pointer shadow-xs">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            恢复默认值
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 右侧：测算表格与公式说明 -->
+            <section class="flex-1 w-full min-w-0 space-y-5">
+                <!-- 测算结果表格卡片 -->
+                <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <!-- 卡片头部：标题、状态标识与下载按钮 -->
+                    <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+                        <div class="flex items-center gap-2.5">
+                            <h2 class="text-sm font-semibold text-slate-800">价格与毛利测算表</h2>
+                            <span id="total-mode-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">整体：自动汇总</span>
+                        </div>
+                        <button id="btn-download" type="button"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-medium transition shadow-sm cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            下载表格
+                        </button>
+                    </div>
+
+                    <!-- 响应式横向滚动表格 -->
+                    <div class="overflow-x-auto">
+                        <table id="pricing-table" class="w-full text-sm border-collapse min-w-[600px]">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-700">
+                                    <th class="py-3 px-4 text-left font-semibold w-[220px] sticky left-0 bg-slate-50 z-10 border-r border-slate-200/70"></th>
+                                    <th class="py-3 px-4 text-right font-semibold">硬件情况</th>
+                                    <th class="py-3 px-4 text-right font-semibold">服务情况</th>
+                                    <th class="py-3 px-4 text-right font-semibold bg-blue-50/40 text-blue-900">整体情况</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 tabular-nums">
+                                <!-- 1. 成本 -->
+                                <tr class="hover:bg-slate-50/60 transition-colors">
+                                    <td class="py-3 px-4 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">成本</td>
+                                    <td id="cell-hw-cost" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-sw-cost" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-total-cost" class="py-3 px-4 text-right font-medium text-slate-900 bg-blue-50/20">0.00</td>
+                                </tr>
+                                <!-- 2. 销毛 -->
+                                <tr class="hover:bg-slate-50/60 transition-colors">
+                                    <td class="py-3 px-4 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">销毛</td>
+                                    <td id="cell-hw-gm" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-sw-gm" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-total-gm" class="py-3 px-4 text-right font-medium text-slate-900 bg-blue-50/20">0.00</td>
+                                </tr>
+                                <!-- 3. 销毛率 (可手动录入) -->
+                                <tr class="bg-blue-50/15 hover:bg-blue-50/30 transition-colors">
+                                    <td class="py-2.5 px-4 font-medium text-slate-800 sticky left-0 bg-white border-r border-slate-100">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            销毛率
+                                            <span class="text-[10px] font-normal px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">可录入</span>
+                                        </span>
+                                    </td>
+                                    <td class="py-2 px-3 text-right">
+                                        <div class="relative inline-block w-full max-w-[140px]">
+                                            <input type="text" inputmode="decimal" id="input-hw-gm-rate" value="0.00" data-type="percent"
+                                                class="table-input w-full text-right rounded-lg border border-blue-200 bg-white pl-2.5 pr-6 py-1.5 text-sm font-medium text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                            <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">%</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-2 px-3 text-right">
+                                        <div class="relative inline-block w-full max-w-[140px]">
+                                            <input type="text" inputmode="decimal" id="input-sw-gm-rate" value="0.00" data-type="percent"
+                                                class="table-input w-full text-right rounded-lg border border-blue-200 bg-white pl-2.5 pr-6 py-1.5 text-sm font-medium text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                            <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">%</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-2 px-3 text-right bg-blue-50/20">
+                                        <div class="relative inline-block w-full max-w-[140px]">
+                                            <input type="text" inputmode="decimal" id="input-total-gm-rate" value="0.00" data-type="percent"
+                                                class="table-input w-full text-right rounded-lg border border-blue-200 bg-white pl-2.5 pr-6 py-1.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                            <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- 4. 贡利 -->
+                                <tr class="hover:bg-slate-50/60 transition-colors">
+                                    <td class="py-3 px-4 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">贡利</td>
+                                    <td id="cell-hw-contrib" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-sw-contrib" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-total-contrib" class="py-3 px-4 text-right font-medium text-slate-900 bg-blue-50/20">0.00</td>
+                                </tr>
+                                <!-- 5. 贡利率 -->
+                                <tr class="hover:bg-slate-50/60 transition-colors">
+                                    <td class="py-3 px-4 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">贡利率</td>
+                                    <td id="cell-hw-contrib-rate" class="py-3 px-4 text-right text-slate-800">0.00%</td>
+                                    <td id="cell-sw-contrib-rate" class="py-3 px-4 text-right text-slate-800">0.00%</td>
+                                    <td id="cell-total-contrib-rate" class="py-3 px-4 text-right font-medium text-slate-900 bg-blue-50/20">0.00%</td>
+                                </tr>
+                                <!-- 6. FCA价格 (可手动录入) -->
+                                <tr class="bg-blue-50/15 hover:bg-blue-50/30 transition-colors">
+                                    <td class="py-2.5 px-4 font-medium text-slate-800 sticky left-0 bg-white border-r border-slate-100">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            FCA价格
+                                            <span class="text-[10px] font-normal px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">可录入</span>
+                                        </span>
+                                    </td>
+                                    <td class="py-2 px-3 text-right">
+                                        <input type="text" inputmode="decimal" id="input-hw-fca" value="0.00" data-type="money"
+                                            class="table-input w-full max-w-[140px] text-right rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    </td>
+                                    <td class="py-2 px-3 text-right">
+                                        <input type="text" inputmode="decimal" id="input-sw-fca" value="0.00" data-type="money"
+                                            class="table-input w-full max-w-[140px] text-right rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    </td>
+                                    <td class="py-2 px-3 text-right bg-blue-50/20">
+                                        <input type="text" inputmode="decimal" id="input-total-fca" value="0.00" data-type="money"
+                                            class="table-input w-full max-w-[140px] text-right rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    </td>
+                                </tr>
+                                <!-- 7. 总代出货价(DDP价格) -->
+                                <tr class="hover:bg-slate-50/60 transition-colors">
+                                    <td class="py-3 px-4 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">总代出货价(DDP价格)</td>
+                                    <td id="cell-hw-ddp" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-sw-ddp" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-total-ddp" class="py-3 px-4 text-right font-medium text-slate-900 bg-blue-50/20">0.00</td>
+                                </tr>
+                                <!-- 8. tier2出货价 -->
+                                <tr class="hover:bg-slate-50/60 transition-colors">
+                                    <td class="py-3 px-4 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">tier2出货价</td>
+                                    <td id="cell-hw-tier2" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-sw-tier2" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-total-tier2" class="py-3 px-4 text-right font-medium text-slate-900 bg-blue-50/20">0.00</td>
+                                </tr>
+                                <!-- 9. tier3出货价 -->
+                                <tr class="hover:bg-slate-50/60 transition-colors">
+                                    <td class="py-3 px-4 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">tier3出货价</td>
+                                    <td id="cell-hw-tier3" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-sw-tier3" class="py-3 px-4 text-right text-slate-800">0.00</td>
+                                    <td id="cell-total-tier3" class="py-3 px-4 text-right font-medium text-slate-900 bg-blue-50/20">0.00</td>
+                                </tr>
+                                <!-- 10. 客户界面价 (可手动录入) -->
+                                <tr class="bg-blue-50/15 hover:bg-blue-50/30 transition-colors">
+                                    <td class="py-2.5 px-4 font-medium text-slate-800 sticky left-0 bg-white border-r border-slate-100">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            客户界面价
+                                            <span class="text-[10px] font-normal px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">可录入</span>
+                                        </span>
+                                    </td>
+                                    <td class="py-2 px-3 text-right">
+                                        <input type="text" inputmode="decimal" id="input-hw-client" value="0.00" data-type="money"
+                                            class="table-input w-full max-w-[140px] text-right rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    </td>
+                                    <td class="py-2 px-3 text-right">
+                                        <input type="text" inputmode="decimal" id="input-sw-client" value="0.00" data-type="money"
+                                            class="table-input w-full max-w-[140px] text-right rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    </td>
+                                    <td class="py-2 px-3 text-right bg-blue-50/20">
+                                        <input type="text" inputmode="decimal" id="input-total-client" value="0.00" data-type="money"
+                                            class="table-input w-full max-w-[140px] text-right rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition">
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 可折叠计算公式说明 -->
+                <details class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <summary class="px-5 py-3.5 cursor-pointer select-none flex items-center justify-between text-sm font-medium text-slate-700 hover:bg-slate-50/70 transition">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            计算公式与三向联动说明
+                        </span>
+                        <svg class="chevron-icon w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </summary>
+                    <div class="px-5 pb-5 pt-2 border-t border-slate-100 text-xs text-slate-600 space-y-3 leading-relaxed">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-100">
+                                <h3 class="font-semibold text-slate-800 mb-1.5">1. 输入【销毛率】驱动</h3>
+                                <ul class="space-y-1 list-disc list-inside text-slate-600">
+                                    <li>净收入 = 成本 / (1 - 销毛率)</li>
+                                    <li>销毛 = 净收入 - 成本</li>
+                                    <li>FCA价格 = 净收入 × (1 + 返点)</li>
+                                    <li>逐级乘以 DDP、tier2、tier3 系数，客户界面价 = tier3出货价</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-100">
+                                <h3 class="font-semibold text-slate-800 mb-1.5">2. 输入【FCA价格】驱动</h3>
+                                <ul class="space-y-1 list-disc list-inside text-slate-600">
+                                    <li>净收入 = FCA价格 / (1 + 返点)</li>
+                                    <li>销毛 = 净收入 - 成本</li>
+                                    <li>销毛率 = 销毛 / 净收入</li>
+                                    <li>逐级乘以系数得总代出货价至 tier3出货价（即客户界面价）</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-100">
+                                <h3 class="font-semibold text-slate-800 mb-1.5">3. 输入【客户界面价】驱动</h3>
+                                <ul class="space-y-1 list-disc list-inside text-slate-600">
+                                    <li>tier3出货价 = 客户界面价</li>
+                                    <li>逐级除以 tier3、tier2、DDP 系数反推 FCA价格</li>
+                                    <li>净收入 = FCA价格 / (1 + 返点)</li>
+                                    <li>反推销毛、销毛率、贡利与贡利率</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-100 space-y-1.5">
+                            <div><span class="font-semibold text-slate-800">各列成本定义：</span>硬件情况 = 产品PSP；服务情况 = 服务成本价；整体情况 = 产品PSP + 服务成本价。</div>
+                            <div><span class="font-semibold text-slate-800">贡利与价格传导：</span>贡利 = (FCA价格 / (1 + 返点)) × (1 - 机关分摊费用 - 代表处分摊费用 - 地区部分摊费用) - 成本；贡利率 = 贡利 / (FCA价格 / (1 + 返点))；总代出货价(DDP价格) = FCA价格 × DDP系数；tier2出货价 = DDP价格 × tier2系数；tier3出货价 = tier2出货价 × tier3系数；客户界面价 = tier3出货价。</div>
+                            <div><span class="font-semibold text-slate-800">整体联动规则：</span>修改硬件或服务列时，整体情况自动按 整体FCA = 硬件FCA + 服务FCA 汇总测算；直接修改整体列的销毛率、FCA价格或客户界面价时，整体列切换为独立测算；再次修改硬件或服务列或点击恢复默认值后自动恢复汇总联动。</div>
+                        </div>
+                    </div>
+                </details>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            // 默认参数配置（9项）
+            const DEFAULTS = {
+                rebate: 7.53,
+                psp: 0,
+                serviceCost: 0,
+                allocHQ: 0.66,
+                allocRep: 18.06,
+                allocArea: 3.06,
+                ddp: 1.35,
+                tier2: 1,
+                tier3: 1
+            };
+
+            // 缓存所有 DOM 元素
+            const el = {
+                // 左侧 9 项参数输入框
+                rebate: document.getElementById('param-rebate'),
+                psp: document.getElementById('param-psp'),
+                serviceCost: document.getElementById('param-service-cost'),
+                allocHQ: document.getElementById('param-alloc-hq'),
+                allocRep: document.getElementById('param-alloc-rep'),
+                allocArea: document.getElementById('param-alloc-area'),
+                ddp: document.getElementById('param-ddp'),
+                tier2: document.getElementById('param-tier2'),
+                tier3: document.getElementById('param-tier3'),
+
+                // 状态标识与按钮
+                allocTotalBadge: document.getElementById('alloc-total-badge'),
+                totalModeBadge: document.getElementById('total-mode-badge'),
+                btnReset: document.getElementById('btn-reset'),
+                btnDownload: document.getElementById('btn-download'),
+
+                // 表格内可录入单元格（硬件 / 软件 / 整体）
+                hwGmRate: document.getElementById('input-hw-gm-rate'),
+                hwFca: document.getElementById('input-hw-fca'),
+                hwClient: document.getElementById('input-hw-client'),
+
+                swGmRate: document.getElementById('input-sw-gm-rate'),
+                swFca: document.getElementById('input-sw-fca'),
+                swClient: document.getElementById('input-sw-client'),
+
+                totalGmRate: document.getElementById('input-total-gm-rate'),
+                totalFca: document.getElementById('input-total-fca'),
+                totalClient: document.getElementById('input-total-client'),
+
+                // 表格自动计算单元格
+                cells: {
+                    hw: {
+                        cost: document.getElementById('cell-hw-cost'),
+                        gm: document.getElementById('cell-hw-gm'),
+                        contrib: document.getElementById('cell-hw-contrib'),
+                        contribRate: document.getElementById('cell-hw-contrib-rate'),
+                        ddp: document.getElementById('cell-hw-ddp'),
+                        tier2: document.getElementById('cell-hw-tier2'),
+                        tier3: document.getElementById('cell-hw-tier3')
+                    },
+                    sw: {
+                        cost: document.getElementById('cell-sw-cost'),
+                        gm: document.getElementById('cell-sw-gm'),
+                        contrib: document.getElementById('cell-sw-contrib'),
+                        contribRate: document.getElementById('cell-sw-contrib-rate'),
+                        ddp: document.getElementById('cell-sw-ddp'),
+                        tier2: document.getElementById('cell-sw-tier2'),
+                        tier3: document.getElementById('cell-sw-tier3')
+                    },
+                    total: {
+                        cost: document.getElementById('cell-total-cost'),
+                        gm: document.getElementById('cell-total-gm'),
+                        contrib: document.getElementById('cell-total-contrib'),
+                        contribRate: document.getElementById('cell-total-contrib-rate'),
+                        ddp: document.getElementById('cell-total-ddp'),
+                        tier2: document.getElementById('cell-total-tier2'),
+                        tier3: document.getElementById('cell-total-tier3')
+                    }
+                }
+            };
+
+            // 记录各列当前驱动模式：'gm' | 'fca' | 'cust'
+            const state = {
+                hwMode: 'gm',
+                swMode: 'gm',
+                totalIndependent: false, // false = 自动汇总，true = 独立测算
+                totalMode: 'gm',
+                lastResult: null
+            };
+
+            // 轻提示（替代 alert）
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colorMap = {
+                    info: 'bg-slate-800 text-white',
+                    success: 'bg-emerald-600 text-white',
+                    warning: 'bg-amber-600 text-white',
+                    error: 'bg-rose-600 text-white'
+                };
+                toast.className = `${colorMap[type] || colorMap.info} text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-lg pointer-events-auto transition-all duration-300 opacity-0 translate-y-[-8px]`;
+                toast.textContent = message;
+                container.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('opacity-0', 'translate-y-[-8px]');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-[-8px]');
+                    setTimeout(() => toast.remove(), 300);
+                }, 2600);
+            }
+
+            // 安全解析数字（兼容千分位逗号和百分号）
+            function parseNum(val) {
+                if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+                const cleaned = String(val || '').replace(/[,%\s]/g, '');
+                const num = parseFloat(cleaned);
+                return Number.isFinite(num) ? num : 0;
+            }
+
+            // 千分位金额格式化（保留2位小数，避免 -0.00）
+            function fmtMoney(num) {
+                const safe = Math.abs(num) < 1e-9 ? 0 : num;
+                return safe.toLocaleString('zh-CN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            // 百分比格式化（传入小数，如 0.15 -> 15.00%）
+            function fmtPercent(decimal) {
+                const pct = decimal * 100;
+                const safe = Math.abs(pct) < 1e-9 ? 0 : pct;
+                return `${safe.toFixed(2)}%`;
+            }
+
+            // 为文本单元格设置内容并根据正负值高亮红色
+            function setCell(cellEl, text, numericVal) {
+                cellEl.textContent = text;
+                if (numericVal < -1e-9) {
+                    cellEl.classList.add('text-rose-600');
+                    cellEl.classList.remove('text-slate-800', 'text-slate-900');
+                } else {
+                    cellEl.classList.remove('text-rose-600');
+                    cellEl.classList.add('text-slate-800');
+                }
+            }
+
+            // 为输入框根据正负值设置文字颜色
+            function setInputColor(inputEl, numericVal) {
+                if (numericVal < -1e-9) {
+                    inputEl.classList.add('text-rose-600');
+                    inputEl.classList.remove('text-slate-900');
+                } else {
+                    inputEl.classList.remove('text-rose-600');
+                    inputEl.classList.add('text-slate-900');
+                }
+            }
+
+            // 更新整体模式徽章
+            function updateTotalModeBadge() {
+                if (state.totalIndependent) {
+                    el.totalModeBadge.textContent = '整体：独立测算';
+                    el.totalModeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70';
+                } else {
+                    el.totalModeBadge.textContent = '整体：自动汇总';
+                    el.totalModeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70';
+                }
+            }
+
+            // 读取左侧 10 项参数
+            // 读取左侧 9 项参数
+            function getParams() {
+                const allocHQ = parseNum(el.allocHQ.value);
+                const allocRep = parseNum(el.allocRep.value);
+                const allocArea = parseNum(el.allocArea.value);
+                const allocSumPct = allocHQ + allocRep + allocArea;
+
+                el.allocTotalBadge.textContent = `分摊费用合计: ${allocSumPct.toFixed(2)}%`;
+
+                return {
+                    rebate: parseNum(el.rebate.value) / 100,
+                    psp: parseNum(el.psp.value),
+                    serviceCost: parseNum(el.serviceCost.value),
+                    alloc: allocSumPct / 100,
+                    ddp: parseNum(el.ddp.value),
+                    tier2: parseNum(el.tier2.value),
+                    tier3: parseNum(el.tier3.value)
+                };
+            }
+
+            // 计算单列（硬件、软件或独立测算的整体），支持 gm / fca / cust 三向自动联动
+            function calcColumn(cost, mode, gmRateInputEl, fcaInputEl, clientInputEl, params, colLabel) {
+                let gm = 0;
+                let gmRate = 0;
+                let netRev = 0;
+                let fca = 0;
+                let ddp = 0;
+                let tier2 = 0;
+                let tier3 = 0;
+                let clientPrice = 0;
+
+                if (mode === 'gm') {
+                    let rawGmPct = parseNum(gmRateInputEl.value);
+                    if (rawGmPct >= 100) {
+                        showToast(`${colLabel}销毛率必须小于 100%，已自动调整为 99.99%`, 'warning');
+                        rawGmPct = 99.99;
+                        gmRateInputEl.value = '99.99';
+                    }
+                    gmRate = rawGmPct / 100;
+                    if (cost === 0) {
+                        netRev = 0;
+                        gm = 0;
+                        fca = 0;
+                    } else {
+                        netRev = cost / (1 - gmRate);
+                        gm = netRev - cost;
+                        fca = netRev * (1 + params.rebate);
+                    }
+                    ddp = fca * params.ddp;
+                    tier2 = ddp * params.tier2;
+                    tier3 = tier2 * params.tier3;
+                    clientPrice = tier3;
+
+                    if (document.activeElement !== fcaInputEl) {
+                        fcaInputEl.value = fmtMoney(fca);
+                    }
+                    if (document.activeElement !== clientInputEl) {
+                        clientInputEl.value = fmtMoney(clientPrice);
+                    }
+                } else if (mode === 'fca') {
+                    fca = parseNum(fcaInputEl.value);
+                    netRev = (1 + params.rebate) !== 0 ? fca / (1 + params.rebate) : 0;
+                    gm = netRev - cost;
+                    gmRate = netRev !== 0 ? gm / netRev : 0;
+                    ddp = fca * params.ddp;
+                    tier2 = ddp * params.tier2;
+                    tier3 = tier2 * params.tier3;
+                    clientPrice = tier3;
+
+                    if (document.activeElement !== gmRateInputEl) {
+                        gmRateInputEl.value = (gmRate * 100).toFixed(2);
+                    }
+                    if (document.activeElement !== clientInputEl) {
+                        clientInputEl.value = fmtMoney(clientPrice);
+                    }
+                } else {
+                    // mode === 'cust'：按客户界面价逐级反推
+                    clientPrice = parseNum(clientInputEl.value);
+                    tier3 = clientPrice;
+                    tier2 = params.tier3 !== 0 ? tier3 / params.tier3 : 0;
+                    ddp = params.tier2 !== 0 ? tier2 / params.tier2 : 0;
+                    fca = params.ddp !== 0 ? ddp / params.ddp : 0;
+                    netRev = (1 + params.rebate) !== 0 ? fca / (1 + params.rebate) : 0;
+                    gm = netRev - cost;
+                    gmRate = netRev !== 0 ? gm / netRev : 0;
+
+                    if (document.activeElement !== fcaInputEl) {
+                        fcaInputEl.value = fmtMoney(fca);
+                    }
+                    if (document.activeElement !== gmRateInputEl) {
+                        gmRateInputEl.value = (gmRate * 100).toFixed(2);
+                    }
+                }
+
+                // 统一计算贡利与贡利率
+                const fcaNet = (1 + params.rebate) !== 0 ? fca / (1 + params.rebate) : 0;
+                const contrib = fcaNet * (1 - params.alloc) - cost;
+                const contribRate = fcaNet !== 0 ? contrib / fcaNet : 0;
+
+                // 更新输入框正负色
+                setInputColor(gmRateInputEl, gmRate);
+                setInputColor(fcaInputEl, fca);
+                setInputColor(clientInputEl, clientPrice);
+
+                return {
+                    cost,
+                    gm,
+                    gmRate,
+                    contrib,
+                    contribRate,
+                    fca,
+                    ddp,
+                    tier2,
+                    tier3,
+                    clientPrice
+                };
+            }
+
+            // 渲染单列自动计算单元格
+            function renderColumnCells(colKey, data) {
+                const c = el.cells[colKey];
+                setCell(c.cost, fmtMoney(data.cost), data.cost);
+                setCell(c.gm, fmtMoney(data.gm), data.gm);
+                setCell(c.contrib, fmtMoney(data.contrib), data.contrib);
+                setCell(c.contribRate, fmtPercent(data.contribRate), data.contribRate);
+                setCell(c.ddp, fmtMoney(data.ddp), data.ddp);
+                setCell(c.tier2, fmtMoney(data.tier2), data.tier2);
+                setCell(c.tier3, fmtMoney(data.tier3), data.tier3);
+            }
+
+            // 核心重算入口
+            function recalculate() {
+                try {
+                    const params = getParams();
+
+                    // 1. 硬件情况（产品PSP）
+                    const hw = calcColumn(
+                        params.psp,
+                        state.hwMode,
+                        el.hwGmRate,
+                        el.hwFca,
+                        el.hwClient,
+                        params,
+                        '硬件情况'
+                    );
+
+                    // 2. 服务情况（服务成本价）
+                    const sw = calcColumn(
+                        params.serviceCost,
+                        state.swMode,
+                        el.swGmRate,
+                        el.swFca,
+                        el.swClient,
+                        params,
+                        '服务情况'
+                    );
+
+                    // 3. 整体情况（成本 = 产品PSP + 服务成本价）
+                    const totalCost = params.psp + params.serviceCost;
+                    let total;
+
+                    if (state.totalIndependent) {
+                        // 用户直接修改整体列时，按整体列自身输入的销毛率 / FCA价格 / 客户界面价独立测算
+                        total = calcColumn(
+                            totalCost,
+                            state.totalMode,
+                            el.totalGmRate,
+                            el.totalFca,
+                            el.totalClient,
+                            params,
+                            '整体情况'
+                        );
+                    } else {
+                        // 默认自动汇总模式：整体FCA = 硬件FCA + 服务FCA，按整体公式联动推算其余指标
+                        const totalFca = hw.fca + sw.fca;
+                        const totalNetRev = (1 + params.rebate) !== 0 ? totalFca / (1 + params.rebate) : 0;
+                        const totalGm = totalNetRev - totalCost;
+                        const totalGmRate = totalNetRev !== 0 ? totalGm / totalNetRev : 0;
+                        const totalContrib = totalNetRev * (1 - params.alloc) - totalCost;
+                        const totalContribRate = totalNetRev !== 0 ? totalContrib / totalNetRev : 0;
+                        const totalDdp = totalFca * params.ddp;
+                        const totalTier2 = totalDdp * params.tier2;
+                        const totalTier3 = totalTier2 * params.tier3;
+                        const totalClient = totalTier3;
+
+                        if (document.activeElement !== el.totalGmRate) {
+                            el.totalGmRate.value = (totalGmRate * 100).toFixed(2);
+                        }
+                        if (document.activeElement !== el.totalFca) {
+                            el.totalFca.value = fmtMoney(totalFca);
+                        }
+                        if (document.activeElement !== el.totalClient) {
+                            el.totalClient.value = fmtMoney(totalClient);
+                        }
+
+                        setInputColor(el.totalGmRate, totalGmRate);
+                        setInputColor(el.totalFca, totalFca);
+                        setInputColor(el.totalClient, totalClient);
+
+                        total = {
+                            cost: totalCost,
+                            gm: totalGm,
+                            gmRate: totalGmRate,
+                            contrib: totalContrib,
+                            contribRate: totalContribRate,
+                            fca: totalFca,
+                            ddp: totalDdp,
+                            tier2: totalTier2,
+                            tier3: totalTier3,
+                            clientPrice: totalClient
+                        };
+                    }
+
+                    renderColumnCells('hw', hw);
+                    renderColumnCells('sw', sw);
+                    renderColumnCells('total', total);
+
+                    updateTotalModeBadge();
+                    state.lastResult = { hw, sw, total };
+                } catch (err) {
+                    console.error('计算异常:', err);
+                    showToast('计算过程中出现异常，请检查输入数值', 'error');
+                }
+            }
+
+            // 恢复默认值
+            function resetAll() {
+                el.rebate.value = DEFAULTS.rebate;
+                el.psp.value = DEFAULTS.psp;
+                el.serviceCost.value = DEFAULTS.serviceCost;
+                el.allocHQ.value = DEFAULTS.allocHQ;
+                el.allocRep.value = DEFAULTS.allocRep;
+                el.allocArea.value = DEFAULTS.allocArea;
+                el.ddp.value = DEFAULTS.ddp;
+                el.tier2.value = DEFAULTS.tier2;
+                el.tier3.value = DEFAULTS.tier3;
+
+                el.hwGmRate.value = '0.00';
+                el.hwFca.value = '0.00';
+                el.hwClient.value = '0.00';
+
+                el.swGmRate.value = '0.00';
+                el.swFca.value = '0.00';
+                el.swClient.value = '0.00';
+
+                el.totalGmRate.value = '0.00';
+                el.totalFca.value = '0.00';
+                el.totalClient.value = '0.00';
+
+                state.hwMode = 'gm';
+                state.swMode = 'gm';
+                state.totalIndependent = false;
+                state.totalMode = 'gm';
+
+                recalculate();
+                showToast('已恢复全部默认参数与初始零值', 'info');
+            }
+
+            // 一键下载整体表格 (.xlsx，若 CDN 加载失败则自动降级为 .csv)
+            function downloadTable() {
+                try {
+                    if (!state.lastResult) recalculate();
+                    const { hw, sw, total } = state.lastResult;
+
+                    const rows = [
+                        ['', '硬件情况', '服务情况', '整体情况'],
+                        ['成本', Number(hw.cost.toFixed(2)), Number(sw.cost.toFixed(2)), Number(total.cost.toFixed(2))],
+                        ['销毛', Number(hw.gm.toFixed(2)), Number(sw.gm.toFixed(2)), Number(total.gm.toFixed(2))],
+                        ['销毛率', fmtPercent(hw.gmRate), fmtPercent(sw.gmRate), fmtPercent(total.gmRate)],
+                        ['贡利', Number(hw.contrib.toFixed(2)), Number(sw.contrib.toFixed(2)), Number(total.contrib.toFixed(2))],
+                        ['贡利率', fmtPercent(hw.contribRate), fmtPercent(sw.contribRate), fmtPercent(total.contribRate)],
+                        ['FCA价格', Number(hw.fca.toFixed(2)), Number(sw.fca.toFixed(2)), Number(total.fca.toFixed(2))],
+                        ['总代出货价(DDP价格)', Number(hw.ddp.toFixed(2)), Number(sw.ddp.toFixed(2)), Number(total.ddp.toFixed(2))],
+                        ['tier2出货价', Number(hw.tier2.toFixed(2)), Number(sw.tier2.toFixed(2)), Number(total.tier2.toFixed(2))],
+                        ['tier3出货价', Number(hw.tier3.toFixed(2)), Number(sw.tier3.toFixed(2)), Number(total.tier3.toFixed(2))],
+                        ['客户界面价', Number(hw.clientPrice.toFixed(2)), Number(sw.clientPrice.toFixed(2)), Number(total.clientPrice.toFixed(2))]
+                    ];
+
+                    const dateStr = new Date().toISOString().slice(0, 10);
+
+                    if (typeof XLSX !== 'undefined') {
+                        const wb = XLSX.utils.book_new();
+                        const ws = XLSX.utils.aoa_to_sheet(rows);
+                        ws['!cols'] = [{ wch: 24 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
+                        XLSX.utils.book_append_sheet(wb, ws, '价格与毛利测算');
+                        XLSX.writeFile(wb, `价格与毛利测算表_${dateStr}.xlsx`);
+                        showToast('Excel 表格导出成功', 'success');
+                    } else {
+                        const csvContent = '\uFEFF' + rows.map(row =>
+                            row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+                        ).join('\r\n');
+                        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `价格与毛利测算表_${dateStr}.csv`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        showToast('已导出为 CSV 表格', 'success');
+                    }
+                } catch (err) {
+                    console.error('导出失败:', err);
+                    showToast('表格导出失败，请重试', 'error');
+                }
+            }
+
+            // 绑定表格内可录入单元格（聚焦纯数字、输入联动、失焦格式化）
+            function bindTableInput(inputEl, colKey, mode) {
+                inputEl.addEventListener('focus', () => {
+                    const num = parseNum(inputEl.value);
+                    inputEl.value = Math.abs(num) < 1e-9 ? '0' : String(Number(num.toFixed(4)));
+                    inputEl.select();
+                });
+
+                inputEl.addEventListener('input', () => {
+                    if (colKey === 'hw') {
+                        state.hwMode = mode;
+                        state.totalIndependent = false;
+                    } else if (colKey === 'sw') {
+                        state.swMode = mode;
+                        state.totalIndependent = false;
+                    } else if (colKey === 'total') {
+                        state.totalMode = mode;
+                        state.totalIndependent = true;
+                    }
+                    recalculate();
+                });
+
+                inputEl.addEventListener('blur', () => {
+                    const num = parseNum(inputEl.value);
+                    if (inputEl.dataset.type === 'percent') {
+                        inputEl.value = (Math.abs(num) < 1e-9 ? 0 : num).toFixed(2);
+                    } else {
+                        inputEl.value = fmtMoney(num);
+                    }
+                    recalculate();
+                });
+            }
+
+            // 绑定左侧所有参数输入事件
+            document.querySelectorAll('.param-input').forEach(input => {
+                input.addEventListener('input', recalculate);
+            });
+
+            // 绑定表格内三列可编辑单元格
+            bindTableInput(el.hwGmRate, 'hw', 'gm');
+            bindTableInput(el.hwFca, 'hw', 'fca');
+            bindTableInput(el.hwClient, 'hw', 'cust');
+
+            bindTableInput(el.swGmRate, 'sw', 'gm');
+            bindTableInput(el.swFca, 'sw', 'fca');
+            bindTableInput(el.swClient, 'sw', 'cust');
+
+            bindTableInput(el.totalGmRate, 'total', 'gm');
+            bindTableInput(el.totalFca, 'total', 'fca');
+            bindTableInput(el.totalClient, 'total', 'cust');
+
+            // 绑定按钮事件
+            el.btnReset.addEventListener('click', resetAll);
+            el.btnDownload.addEventListener('click', downloadTable);
+
+            // 初始化计算
+            recalculate();
+        })();
+    </script>
+</body>
+</html>
